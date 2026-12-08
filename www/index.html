@@ -104,6 +104,7 @@
       <p><strong data-t="demoBannerTitle">Sample record</strong><span data-t="demoBannerText">Hana, 19, from Addis Ababa, is made up. She is not a real patient. She has rheumatic heart disease, with a monthly penicillin injection and warfarin.</span></p>
       <div class="demo-banner-actions">
         <button type="button" class="btn btn-ghost btn-small" onclick="startTour()" data-t="demoTourBtn">Take the tour</button>
+        <button type="button" class="btn btn-ghost btn-small" onclick="resetDemo()" data-t="demoResetBtn">Reload sample</button>
         <button type="button" class="btn btn-ghost btn-small" onclick="exitDemo()" data-t="demoExitBtn">Exit demo</button>
       </div>
     </div>
@@ -521,6 +522,14 @@
   </div>
 </div>
 
+<div class="panel" id="whatsNewPanel" role="dialog" aria-modal="true" aria-labelledby="whatsNewHeading" hidden>
+  <div class="panel-head">
+    <h2 class="panel-title" id="whatsNewHeading" data-t="whatsNewTitle">What is new in version 5</h2>
+    <button class="icon-btn ico i-close" onclick="closePanel('whatsNewPanel')" data-ta="closeLabel" aria-label="Close"></button>
+  </div>
+  <div class="panel-body settings-pad" id="whatsNewBody"></div>
+</div>
+
 <!-- Notifications -->
 <div class="panel" id="notifPanel" role="dialog" aria-modal="true" aria-labelledby="notifTitle" hidden>
   <div class="panel-head">
@@ -550,6 +559,14 @@
         <span class="settings-row-sub" id="demoSettingsText">About six months for a made-up young woman in Ethiopia with rheumatic heart disease, on warfarin and a monthly penicillin injection.</span>
       </div>
       <button type="button" class="settings-row" id="demoSettingsBtn" onclick="onDemoSettings()">Try the sample record</button>
+      <button type="button" class="settings-row" id="demoResetSettingsBtn" onclick="resetDemo()" data-t="demoResetBtn" hidden>Reload sample</button>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <p class="settings-section-title" data-t="whatsNewTitle">What is new in version 5</p>
+    <div class="settings-block">
+      <button type="button" class="settings-row" id="whatsNewBtn" onclick="openWhatsNew()" data-t="whatsNewOpen">What is new in version 5</button>
     </div>
   </div>
 
@@ -2674,10 +2691,41 @@ function renderSettings(){
   renderReminders(); renderStorageStatus(); renderDemoSettings(); renderLockSettings(); renderDevSettings();
 }
 function renderDemoSettings(){
-  const btn=$('demoSettingsBtn'), sub=$('demoSettingsText');
+  const btn=$('demoSettingsBtn'), sub=$('demoSettingsText'), reset=$('demoResetSettingsBtn');
   const on=!!(S && S.demo);
   if(sub) sub.textContent=L(on?'demoOnText':'demoOffText');
   if(btn) btn.textContent=L(on?'demoExitBtn':'demoStartBtn');
+  if(reset) reset.hidden=!on;
+}
+// Keys for the "What is new" page. Each later addition appends a key that
+// exists in all three languages. The page only lists these.
+const WHATS_NEW_KEYS=['whatsNew1','whatsNew2'];
+function openWhatsNew(){
+  const el=$('whatsNewBody');
+  if(!el) return;
+  el.innerHTML='<p class="settings-row-sub">'+esc(L('whatsNewIntro'))+'</p>'
+    +WHATS_NEW_KEYS.map(k=>'<p class="settings-row">'+esc(L(k))+'</p>').join('');
+  openPanel('whatsNewPanel');
+}
+// One tap puts the made-up sample back to the record demo.js builds for
+// today. It refuses to run on a real person's record, and it never writes
+// any key except the sample's own.
+function resetDemo(){
+  if(!(S && S.demo) || !CC.demo) return false;
+  const built=CC.demo.build(todayKey(), currentLang);
+  if(!built || built.demo!==true) return false;
+  if(!writeState(CC.demo.ID, built)){ showToast(L('saveFailed')); return false; }
+  loadActive();
+  ensurePlans(S); autoCloseFasting(S);
+  medForm=null; injForm=null;
+  moodDraft={q1:null,q2:null,open:false};
+  nmDraft={name:'',date:null};
+  save();
+  closePanel('settingsPanel');
+  switchTab('today');
+  renderAll();
+  showToast(L('demoResetToast'));
+  return true;
 }
 // While the sample is open, a person with no name and nothing recorded (the
 // empty record a new phone starts with) is left out of this list, so the
@@ -3055,7 +3103,10 @@ function updateNotifPermUI(){
 }
 
 // ---- Panels, tabs, toast ----
-const PANELS=['notifPanel','settingsPanel','helpPanel','idPanel','nursePanel','previewPanel','pulsePanel','welcomePanel','secretPanel'];
+const PANELS=['notifPanel','settingsPanel','helpPanel','idPanel','nursePanel','previewPanel','pulsePanel','welcomePanel','secretPanel','whatsNewPanel'];
+// Every panel starts closed. The markup says hidden too. Doing it here
+// means a later lookup cannot treat a panel that was never opened as open.
+PANELS.forEach(id=>{ const n=$(id); if(n) n.hidden=true; });
 const PANEL_SCROLL_MS=60;   // let the panel draw before scrolling inside it
 function openPanel(id, scrollToId){
   const p=$(id);

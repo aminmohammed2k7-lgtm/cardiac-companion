@@ -690,7 +690,18 @@ T2.en={
   pinNewLabel:"New PIN", pinAgainLabel:"New PIN again", pinSaveBtn:"Save PIN",
   pinBad:"Use 4 to 6 numbers", pinNoMatch:"The two PINs are not the same",
   pinCurrentLabel:"Current PIN", pinContinueBtn:"Continue", pinOffTitle:"Turn off the PIN lock",
-  pinOnDone:"PIN lock is on", pinOffDone:"PIN lock is off", pinChanged:"PIN changed"
+  pinOnDone:"PIN lock is on", pinOffDone:"PIN lock is off", pinChanged:"PIN changed",
+
+  // version 5. Amharic and Afaan Oromo copies of these keys are drafts.
+  // A native speaker should check them before patients use them.
+  // They are not health wording and they never state a dose.
+  whatsNewTitle:"What is new in version 5",
+  whatsNewOpen:"What is new in version 5",
+  whatsNewIntro:"These are the additions in this version. The app still only records what you and your doctor entered. It does not work out a dose.",
+  whatsNew1:"This page, so you can see what version 5 adds.",
+  whatsNew2:"One tap reloads the made-up sample record. A real record on this phone is not changed.",
+  demoResetBtn:"Reload sample",
+  demoResetToast:"Sample record reloaded"
 };
 
 
@@ -983,7 +994,16 @@ T2.am={
   pinNewLabel:"አዲስ ፒን", pinAgainLabel:"አዲሱን ፒን እንደገና", pinSaveBtn:"ፒኑን አስቀምጥ",
   pinBad:"ከ4 እስከ 6 ቁጥሮች ይጠቀሙ", pinNoMatch:"ሁለቱ ፒኖች አንድ አይደሉም",
   pinCurrentLabel:"የአሁኑ ፒን", pinContinueBtn:"ቀጥል", pinOffTitle:"የፒን መቆለፊያውን አጥፋ",
-  pinOnDone:"የፒን መቆለፊያ በርቷል", pinOffDone:"የፒን መቆለፊያ ጠፍቷል", pinChanged:"ፒኑ ተቀይሯል"
+  pinOnDone:"የፒን መቆለፊያ በርቷል", pinOffDone:"የፒን መቆለፊያ ጠፍቷል", pinChanged:"ፒኑ ተቀይሯል",
+
+  // version 5 drafts. Needs a native speaker check. Not verified.
+  whatsNewTitle:"በስሪት 5 ምን አዲስ ነው",
+  whatsNewOpen:"በስሪት 5 ምን አዲስ ነው",
+  whatsNewIntro:"በዚህ ስሪት የተጨመሩ ነገሮች እነዚህ ናቸው። መተግበሪያው አሁንም እርስዎና ሐኪምዎ የጻፉትን ብቻ ይመዘግባል። መጠን አይሰላም።",
+  whatsNew1:"ይህ ገጽ፣ ስሪት 5 ምን እንደጨመረ ለማየት።",
+  whatsNew2:"አንድ መታ የናሙና መዝገቡን እንደገና ይጭናል። በዚህ ስልክ ላይ ያለ እውነተኛ መዝገብ አይቀየርም።",
+  demoResetBtn:"ናሙናውን እንደገና ጫን",
+  demoResetToast:"የናሙና መዝገብ እንደገና ተጭኗል"
 };
 
 
@@ -1276,5 +1296,14 @@ T2.or={
   pinNewLabel:"PIN haaraa", pinAgainLabel:"PIN haaraa irra deebi'i", pinSaveBtn:"PIN olkaa'i",
   pinBad:"Lakkoofsota 4 hanga 6 fayyadami", pinNoMatch:"PIN lamaan walfakkaataa miti",
   pinCurrentLabel:"PIN amma jiru", pinContinueBtn:"Itti fufi", pinOffTitle:"Cufaa PIN dhaamsi",
-  pinOnDone:"Cufaan PIN banameera", pinOffDone:"Cufaan PIN dhaamameera", pinChanged:"PIN jijjiirameera"
+  pinOnDone:"Cufaan PIN banameera", pinOffDone:"Cufaan PIN dhaamameera", pinChanged:"PIN jijjiirameera",
+
+  // version 5 drafts. Needs a native speaker check. Not verified.
+  whatsNewTitle:"Haaraa vershinii 5 keessatti",
+  whatsNewOpen:"Haaraa vershinii 5 keessatti",
+  whatsNewIntro:"Kun wantoota vershinii kana irratti dabalameedha. Appiin ammas waan ati fi doktorri kee galchitan qofa galmeessa. Dooziin hin shallagu.",
+  whatsNew1:"Fuulli kun waan vershinii 5 dabalame agarsiisa.",
+  whatsNew2:"Tuqaan tokko galmee fakkeenyaa irra deebisee fe'a. Galmeen dhugaa bilbila kana irra jiru hin jijjiiramu.",
+  demoResetBtn:"Fakkeenya irra deebi'ii fe'i",
+  demoResetToast:"Galmeen fakkeenyaa irra deebi'amee fe'ameera"
 };

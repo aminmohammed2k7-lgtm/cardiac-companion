@@ -423,3 +423,15 @@ The Phase 1 audit listed this as a tell. It was wrong about that.
   be cut off at 360px. The language control is now one button, and the date
   fits. Nothing to change. Noted only so a native speaker can check it on
   a real phone.
+
+## Version 5 strings (drafts, not verified)
+
+Every new Amharic and Afaan Oromo string added for version 5 is a draft.
+A native speaker should check it before a patient uses the app. None of
+them tell anyone to change a dose. They live in `T2` in `www/js/strings.js`,
+after `pinChanged`, and the comment there says the same thing.
+
+The first keys are `whatsNewTitle`, `whatsNewOpen`, `whatsNewIntro`,
+`whatsNew1`, `whatsNew2`, `demoResetBtn` and `demoResetToast`. Later version
+5 keys are added in the same place and need the same check.
+
