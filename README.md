@@ -92,8 +92,9 @@ rules are unchanged. The app still never works out a dose.
   percent is also drawn as a bar, with the Ethiopian month names for that
   window. It is not a new result and it does not suggest a dose.
 - **Saving files on Android.** A visit summary PDF, a backup and a CSV
-  open the phone's share sheet. Closing the sheet does not count as saved.
-  In a browser the file still downloads.
+  open the phone's share sheet. The family update does too, as plain
+  text. Closing the sheet does not count as saved. In a browser the
+  file still downloads, and the family update is still copied.
 
 Amharic and Afaan Oromo lines added for these screens are drafts. They are
 listed in `docs/NEEDS-CLINICAL-REVIEW.md` and still need a native speaker.

@@ -72,6 +72,22 @@
         if (/cancel/i.test(String(msg))) return 'cancelled';
         return null;
       });
+    },
+    // Plain words, such as the family update. Same results as share.
+    // A browser has no Share plugin, so this returns null and the page
+    // keeps its own copy or share.
+    text: function (title, text) {
+      var share = P.plugin('Share');
+      if (!share || typeof share.share !== 'function') return Promise.resolve(null);
+      return share.share({
+        title: title || '',
+        text: String(text == null ? '' : text),
+        dialogTitle: title || ''
+      }).then(function () { return 'shared'; }).catch(function (e) {
+        var msg = (e && (e.message || e.errorMessage)) || '';
+        if (/cancel/i.test(String(msg))) return 'cancelled';
+        return null;
+      });
     }
   };
 })(typeof window !== 'undefined' ? window : this);

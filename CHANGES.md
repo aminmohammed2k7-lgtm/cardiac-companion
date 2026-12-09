@@ -90,9 +90,11 @@ saved. A browser still downloads the file.
 - `@capacitor/filesystem` and `@capacitor/share` add no permissions. The
   app writes the file to its cache and opens the share sheet.
   `www/js/platform/files.js` is the only place that talks to those plugins.
-  A PDF, a backup and a CSV use it. If the person closes the sheet, that
-  is not treated as saved. In a browser the old download path is unchanged.
-- Tests: `tests/page/files.test.js`.
+  A PDF, a backup and a CSV use it. The family update uses the same
+  sheet, as plain text. If the person closes the sheet, that is not
+  treated as saved or sent. In a browser the old download path is
+  unchanged, and the family update is still copied.
+- Tests: `tests/page/files.test.js`, `tests/page/family.test.js`.
 
 ## Version labels
 - 5.0.0 in `package.json` and `package-lock.json`. Android `versionName`

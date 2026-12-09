@@ -3824,6 +3824,12 @@ async function shareFamily(){
   const rg=sumRangeDates();
   const text=blocksToText(summaryBlocks('family', rg.from, rg.to));
   try{
+    // On Android the words go to the share sheet. Nothing is uploaded.
+    // Closing the sheet does not count as sent.
+    if(window.Platform && Platform.files && typeof Platform.files.text==='function'){
+      const res=await Platform.files.text(L('familyTitle'), text);
+      if(res==='shared' || res==='cancelled') return;
+    }
     if(navigator.share){ await navigator.share({title:L('familyTitle'), text}); return; }
     await navigator.clipboard.writeText(text);
     showToast(L('shareCopied'));
