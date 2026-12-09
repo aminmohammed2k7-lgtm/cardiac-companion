@@ -879,6 +879,8 @@
 <script src="js/core/seasons.js"></script>
 <script src="js/core/doses.js"></script>
 <script src="js/core/supply.js"></script>
+<script src="js/risk-weights.js"></script>
+<script src="js/core/risk.js"></script>
 <script src="js/core/warfarin.js"></script>
 <script src="js/core/injection.js"></script>
 <script src="js/core/health.js"></script>
@@ -2583,6 +2585,15 @@ function renderInsights(){
     if(left!=null) out.push(left<0 ? {cls:'warn', text:L('insightInjectionOverdue',{days:-left})} : {cls:'', text:L('insightInjection',{days:left})});
   }
   if(S.fasting.on) out.push({cls:'', text:L('insightFasting')});
+  // A small model on the phone. It only adds a fixed reminder. It never
+  // reads a dose size and it never suggests one.
+  if(window.CC && CC.risk){
+    const note=CC.risk.remind(S, todayKey());
+    if(note && note.kind){
+      const key='risk'+note.kind.charAt(0).toUpperCase()+note.kind.slice(1);
+      out.push({cls:'', text:L(key)});
+    }
+  }
   el.innerHTML=out.map(o=>`<div class="insight-item ${o.cls}"><span class="insight-ic" aria-hidden="true"></span><span>${esc(o.text)}</span></div>`).join('');
 }
 function sumRangeDates(){
@@ -2713,7 +2724,7 @@ function renderDemoSettings(){
 }
 // Keys for the "What is new" page. Each later addition appends a key that
 // exists in all three languages. The page only lists these.
-const WHATS_NEW_KEYS=['whatsNew1','whatsNew2','whatsNew3','whatsNew4'];
+const WHATS_NEW_KEYS=['whatsNew1','whatsNew2','whatsNew3','whatsNew4','whatsNew5','whatsNew6'];
 function openWhatsNew(){
   const el=$('whatsNewBody');
   if(!el) return;

@@ -719,7 +719,13 @@ T2.en={
   qrIntro:"This is the same visit summary already on this page. A clinic phone can scan it with no internet. It is not a web link, and it does not work out a dose.",
   qrPart:"Code {n} of {total}",
   qrNext:"Next code",
-  qrPrev:"Previous code"
+  qrPrev:"Previous code",
+  whatsNew5:"The camera pulse check can use a small model that stays on the phone. A poor signal still shows no number. It is still not a medical device.",
+  whatsNew6:"A small on-phone model can remind you if doses were often not marked, or if the supply you entered may run low. It never suggests a dose.",
+  riskMissed:"Some doses in the last two weeks were not marked taken. This is only a reminder. It does not change a dose.",
+  riskSupply:"The supply you entered may run low soon. This is only a reminder to refill what was already prescribed. It does not change a dose.",
+  riskBoth:"Some doses were not marked, and the supply you entered may run low soon. This is only a reminder. It does not change a dose.",
+  riskMark:"Please keep marking each dose. This is only a reminder. It does not change a dose."
 };
 
 
@@ -1039,7 +1045,13 @@ T2.am={
   qrIntro:"ይህ በዚህ ገጽ ላይ ያለው የጉብኝት ማጠቃለያ ነው። የክሊኒክ ስልክ ያለ ኢንተርኔት ሊቃኘው ይችላል። የድር አድራሻ አይደለም፣ መጠንም አይሰላም።",
   qrPart:"ኮድ {n} ከ{total}",
   qrNext:"ቀጣይ ኮድ",
-  qrPrev:"ቀዳሚ ኮድ"
+  qrPrev:"ቀዳሚ ኮድ",
+  whatsNew5:"የካሜራ የልብ ምት ምርመራ በስልኩ ላይ የሚቆይ ትንሽ ሞዴል መጠቀም ይችላል። ደካማ ምልክት አሁንም ቁጥር አያሳይም። አሁንም የሕክምና መሣሪያ አይደለም።",
+  whatsNew6:"በስልኩ ላይ ያለ ትንሽ ሞዴል መጠኖች ብዙ ጊዜ ካልተመዘገቡ፣ ወይም ያስገቡት አቅርቦት ሊያልቅ ከተቃረበ ሊያስታውስዎት ይችላል። መጠን አይጠቁምም።",
+  riskMissed:"ባለፉት ሁለት ሳምንታት አንዳንድ መጠኖች እንደተወሰዱ አልተመዘገቡም። ይህ ማስታወሻ ብቻ ነው። መጠን አይቀይርም።",
+  riskSupply:"ያስገቡት አቅርቦት በቅርቡ ሊያልቅ ይችላል። ይህ ቀደም ሲል የታዘዘውን ለመሙላት ማስታወሻ ብቻ ነው። መጠን አይቀይርም።",
+  riskBoth:"አንዳንድ መጠኖች አልተመዘገቡም፣ ያስገቡት አቅርቦትም በቅርቡ ሊያልቅ ይችላል። ይህ ማስታወሻ ብቻ ነው። መጠን አይቀይርም።",
+  riskMark:"እያንዳንዱን መጠን ማስመዝገብዎን ይቀጥሉ። ይህ ማስታወሻ ብቻ ነው። መጠን አይቀይርም።"
 };
 
 
@@ -1359,5 +1371,11 @@ T2.or={
   qrIntro:"Kun cuunfaa daawwannaa fuula kana irratti duraan jiruudha. Bilbilli kilinikaa interneetii malee isaan sakatta'uu danda'a. Teessoo weebii miti, dooziinis hin shallagu.",
   qrPart:"Koodii {n} {total} keessaa",
   qrNext:"Koodii itti aanu",
-  qrPrev:"Koodii dura"
+  qrPrev:"Koodii dura",
+  whatsNew5:"Mirkaneessi rukuttaa kaameraa moodeela xiqqoo bilbila irratti turu fayyadamuu danda'a. Mallattoon dadhabaa ammas lakkoofsa hin agarsiisu. Amma iyyuu meeshaa yaalaa miti.",
+  whatsNew6:"Moodeelli xiqqoon bilbila irratti jiru yoo dooziin yeroo baay'ee hin galmoofne, ykn dhiyeessi ati galchite dhumuuf yoo dhiyaate si yaadachiisuu danda'a. Doozii gonkumaa hin yaadu.",
+  riskMissed:"Torban lama darban keessatti dooziin tokko tokko akka fudhatametti hin galmoofne. Kun yaadachiisa qofa. Doozii hin jijjiiru.",
+  riskSupply:"Dhiyeessi ati galchite dhiyootti dhumuu danda'a. Kun waan duraan ajajame deebisanii guutuuf yaadachiisa qofa. Doozii hin jijjiiru.",
+  riskBoth:"Dooziin tokko tokko hin galmoofne, dhiyeessi ati galchites dhiyootti dhumuu danda'a. Kun yaadachiisa qofa. Doozii hin jijjiiru.",
+  riskMark:"Doozii hunda galmeessuu itti fufi. Kun yaadachiisa qofa. Doozii hin jijjiiru."
 };
