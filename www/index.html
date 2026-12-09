@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#EEF1EE">
 <title>Cardiac Companion</title>
 <!--
-  Cardiac Companion: a patient's own medicine record. Version 4.0.
+  Cardiac Companion: a patient's own medicine record. Version 5.0.
 
   What this is: a log. The patient and their clinician put the numbers in.
   The app remembers them, counts down to what is due, and prints a summary
@@ -25,8 +25,10 @@
   Where things are:
     css/app.css        the styles. docs/DESIGN-DECISIONS.md explains them.
     js/strings.js      every word, in English, Amharic and Afaan Oromo
-    js/core/           the medical rules, tested in Node (npm test)
+    js/core/           the medical rules, tested in Node (npm test).
+                       Version 5 adds qr.js, alarms.js, risk.js and bench.js.
     js/platform/       the only code that talks to Android
+                       (notify.js for reminders, files.js for the share sheet)
     js/demo.js         the made-up sample record (demo mode)
     js/secure.js       encrypted backups and the PIN lock
     ppg-engine.js      the camera pulse engine
@@ -40,12 +42,15 @@
   marked "(camera)". Beat-to-beat variation is shown only when the engine
   judges it reliable, and an "uneven beats" note never names a condition.
   pulse-quality.js rates each reading (0 to 100 confidence) and a poor one
-  shows no number. Its weights, once trained from oximeter recordings, are
-  in pulse-quality-weights.js. It is an estimate, not a measurement.
+  shows no number. The shipped weights were trained on the public BUT PPG
+  set plus labelled made-up windows (pulse-quality-weights.js,
+  tools/train-but-ppg.js). A dark finger or an open lens is refused before
+  the model. It is an estimate, not a measurement.
 
-  Reminders: until Android's own notifications are added (work order
-  phase 4), the app notifies while it is open. It can also write the
-  schedule into the phone's calendar, which rings even offline.
+  Reminders: on Android, local notifications ring for medicines, the
+  warfarin time and the penicillin date even when the app is closed. The
+  text never includes a dose. In a browser the app notifies while it is
+  open, and it can still write the schedule into the phone's calendar.
 
   Data: everything stays on the phone, one record per person, with a
   one-file backup. Nothing is sent anywhere.
