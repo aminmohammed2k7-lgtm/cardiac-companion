@@ -922,6 +922,7 @@
 <script src="js/platform/app.js"></script>
 <script src="js/platform/display.js"></script>
 <script src="js/platform/notify.js"></script>
+<script src="js/platform/files.js"></script>
 <!-- The camera pulse engine and its signal-quality check. The camera pulse
      is on in every build (Amin, 15 October 2026), so the engine is read at
      start-up wherever the page runs; camPulseAvailable() decides whether the
@@ -2834,7 +2835,7 @@ function renderDemoSettings(){
 }
 // Keys for the "What is new" page. Each later addition appends a key that
 // exists in all three languages. The page only lists these.
-const WHATS_NEW_KEYS=['whatsNew1','whatsNew2','whatsNew3','whatsNew4','whatsNew5','whatsNew6','whatsNew7','whatsNew8','whatsNew9'];
+const WHATS_NEW_KEYS=['whatsNew1','whatsNew2','whatsNew3','whatsNew4','whatsNew5','whatsNew6','whatsNew7','whatsNew8','whatsNew9','whatsNew10'];
 function openWhatsNew(){
   const el=$('whatsNewBody');
   if(!el) return;
@@ -3953,6 +3954,14 @@ function downloadBlob(blob, filename){
 // Hand a file to the phone's share sheet when it can take one (Telegram,
 // Files, Calendar…), otherwise download it.
 async function shareOrDownload(blob, filename, title){
+  // Inside the Android app a blob address does not save a file. Write it
+  // to the cache and open the share sheet instead. A browser keeps the
+  // download it already had.
+  if(window.Platform && Platform.files && Platform.files.inApp()){
+    expectAway();
+    const res=await Platform.files.share(blob, filename, title);
+    if(res==='shared' || res==='cancelled') return res;
+  }
   try{
     const file=new File([blob], filename, {type:blob.type});
     if(navigator.canShare && navigator.canShare({files:[file]})){
@@ -3972,7 +3981,8 @@ async function saveDoctorPdf(){
     showToast(L('pdfBuilding'));
     await fontsReady();
     const blob=canvasesToPdf(renderBlocksToPages(doctorBlocks()));
-    downloadBlob(blob, 'cardiac-summary-'+fileStamp()+'.pdf');
+    const res=await shareOrDownload(blob, 'cardiac-summary-'+fileStamp()+'.pdf', L('pdfDoctorBtn'));
+    if(res==='cancelled') return;
     showToast(L('pdfSaved'));
   }catch(e){ showToast(L('pdfFailed')); }
 }
@@ -3986,14 +3996,16 @@ async function saveIdPdf(){
     if(c.clinic) blocks.push({t:'pair', k:withLang('en',()=>L('clinicLabel')), v:c.clinic});
     if(c.family) blocks.push({t:'pair', k:c.familyName||withLang('en',()=>L('familyNameLabel')), v:c.family});
     if(c.ambulance) blocks.push({t:'pair', k:withLang('en',()=>L('ambulanceLabel')), v:c.ambulance});
-    downloadBlob(canvasesToPdf(renderBlocksToPages(blocks)), 'medical-id-'+fileStamp()+'.pdf');
+    const res=await shareOrDownload(canvasesToPdf(renderBlocksToPages(blocks)), 'medical-id-'+fileStamp()+'.pdf', L('medIdBtn'));
+    if(res==='cancelled') return;
     showToast(L('pdfSaved'));
   }catch(e){ showToast(L('pdfFailed')); }
 }
 
 // ---- CSV: one row per day, for anyone who wants the numbers ----
 function csvCell(v){ const s=String(v==null?'':v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }
-function exportCsv(){
+async function exportCsv(){
+  let blob=null;
   withLang('en', ()=>{
     const rows=[['date','doses_planned','taken','missed','not_recorded','warfarin_mg','warfarin','inr','weight_kg','symptoms','readings','warning_signs','fasting']];
     const keys=new Set([...Object.keys(S.dayPlan), ...Object.keys(S.doseLog), ...Object.keys(S.weightLog), ...Object.keys(S.vitals),
@@ -4012,10 +4024,10 @@ function exportCsv(){
         S.redFlags.filter(f=>f.date===k).map(f=>L('flag_'+f.code)).join('; '),
         fastingIn(S,k,k).map(p=>p.type).join(' ')]);
     });
-    const blob=new Blob([rows.map(r=>r.map(csvCell).join(',')).join('\n')], {type:'text/csv;charset=utf-8;'});
-    downloadBlob(blob, 'cardiac-companion-'+fileStamp()+'.csv');
+    blob=new Blob([rows.map(r=>r.map(csvCell).join(',')).join('\n')], {type:'text/csv;charset=utf-8;'});
   });
-  showToast(L('csvExported'));
+  const res=await shareOrDownload(blob, 'cardiac-companion-'+fileStamp()+'.csv', L('t-exportCsv'));
+  if(res!=='cancelled') showToast(L('csvExported'));
 }
 
 // ---- Calendar reminders (.ics) ----

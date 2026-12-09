@@ -748,7 +748,8 @@ T2.en={
   easyOn:"On",
   easyHint:"Big pictures and one tap, for someone who does not read. Off until you turn it on. A screen reader still hears the words.",
   whatsNew9:"Time in range is also drawn as a bar, with the months in the Ethiopian calendar. The number is the same one already shown. It does not suggest a dose.",
-  ttrSame:"This bar is the same time in range, {pct}%. It is not a new result."
+  ttrSame:"This bar is the same time in range, {pct}%. It is not a new result.",
+  whatsNew10:"On the Android app, a visit summary PDF and a backup open the phone's share sheet, so the file can be kept. In a browser the file still downloads."
 };
 
 
@@ -1097,7 +1098,8 @@ T2.am={
   easyOn:"በርቷል",
   easyHint:"ትልቅ ስዕሎች እና አንድ መታ፣ ለማያነብ ሰው። እስኪያበሩት ድረስ ጠፍቷል። ማንበቢያ አሁንም ቃላቱን ይሰማል።",
   whatsNew9:"በክልል ውስጥ ያለው ጊዜ እንደ አሞሌም ይሳላል፣ ከኢትዮጵያ ወራት ጋር። ቁጥሩ ቀድሞ የተገለጸው ነው። መጠን አይጠቁምም።",
-  ttrSame:"ይህ አሞሌ ያው በክልል ውስጥ ያለው ጊዜ ነው፣ {pct}%። አዲስ ውጤት አይደለም።"
+  ttrSame:"ይህ አሞሌ ያው በክልል ውስጥ ያለው ጊዜ ነው፣ {pct}%። አዲስ ውጤት አይደለም።",
+  whatsNew10:"በአንድሮይድ መተግበሪያ ላይ የጉብኝት ማጠቃለያ PDF እና ምትኬ የስልኩን ማጋራት ገጽ ይከፍታሉ፣ ፋይሉ እንዲቆይ። በአሳሽ ውስጥ ፋይሉ አሁንም ይወርዳል።"
 };
 
 
@@ -1446,5 +1448,6 @@ T2.or={
   easyOn:"Banaadha",
   easyHint:"Suuraa guddaa fi tuqaa tokko, nama hin dubbisneef. Hanga ati banuttin cufaadha. Dubbiftuun jecha ammas dhaga'a.",
   whatsNew9:"Yeroon daangaa keessa ture sararaanis kaafama, ji'oota Itoophiyaa waliin. Lakkoofsi isaa isa duraan agarsiifame dha. Doozii hin yaadu.",
-  ttrSame:"Sararaan kun yeroo daangaa keessa ture sanuma, {pct}%. Bu'aa haaraa miti."
+  ttrSame:"Sararaan kun yeroo daangaa keessa ture sanuma, {pct}%. Bu'aa haaraa miti.",
+  whatsNew10:"Appii Andirooyidii irratti PDF cuunfaa daawwannaa fi kuusaan fuula qoodiinsa bilbilaa banu, faayilichi akka turaaf. Baraawzariin faayilichi ammas bu'a."
 };
