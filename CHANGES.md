@@ -3,8 +3,29 @@
 Phase 2 of the 4.0 work order: the app now runs as an Android app
 built with Capacitor 8. The web files moved into `www/`; `tools/pulse-lab.html`
 is the developer tool for the camera study and is not shipped. Records and
-health wording are unchanged. **Not for patients yet:** reminders still fire
-only while the app is open (Phase 4), and exports wait for Phase 5.
+health wording are unchanged. **Not for patients yet:** saving and sharing
+files inside the Android app still waits for Phase 5. On the Android app,
+medicine, warfarin and penicillin reminders can ring when the app is closed.
+The website still reminds only while the page is open, plus the calendar file.
+
+## Closed-app reminders (December 2026)
+- On Android, the app schedules the next week of medicine and warfarin
+  times, and the penicillin morning, through `@capacitor/local-notifications`.
+  They ring when the app is closed. A reminder never includes a dose.
+  Medicine names appear only if the person already chose names for the
+  calendar file. The made-up sample record is not scheduled.
+- Settings has "Allow reminders" and "Send a test reminder in 1 minute",
+  in English, Amharic and Afaan Oromo. The Amharic and Afaan Oromo lines
+  are drafts and still need a native speaker.
+- The calendar file stays, for people who also want the phone's own
+  calendar to ring.
+- The plugin, not the app's own manifest, asks for `POST_NOTIFICATIONS`,
+  `SCHEDULE_EXACT_ALARM` (not `USE_EXACT_ALARM`), `RECEIVE_BOOT_COMPLETED`
+  and `WAKE_LOCK`. `INTERNET` stays removed. `CAMERA` is still the only
+  permission in the app's own manifest.
+- Tests: `tests/core/alarms.test.js`, `tests/page/alarms.test.js`, and the
+  permission check in `tests/android.test.js`.
+
 
 The website (cardiac-companion.vercel.app) is built from these pages.
 Amin turned Vercel deploys on for the competition demo on 13 October 2026,

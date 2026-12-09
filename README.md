@@ -180,9 +180,10 @@ The safety rules are in `docs/PROJECT-RULES.md`. The short version:
 
 ## Known limits
 
-- Reminders only ring while the app is open or was used recently. For
-  alarms that ring when it is closed, the app can add the times to the
-  phone's calendar. Android's own notifications come in a later phase.
+- On the Android app, medicine, warfarin and penicillin reminders ring at
+  the times you entered even when the app is closed. A reminder never
+  includes a dose. In a browser, reminders only ring while the page is
+  open; add the calendar file for alarms when it is closed.
 - Saving and sharing files (backup, PDF, CSV) inside the Android app comes
   in a later phase. In a browser they work now.
 - The camera pulse has not been checked against a pulse oximeter on real

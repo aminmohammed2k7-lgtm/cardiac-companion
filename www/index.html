@@ -875,6 +875,7 @@
 <script src="js/core/injection.js"></script>
 <script src="js/core/health.js"></script>
 <script src="js/core/reminders.js"></script>
+<script src="js/core/alarms.js"></script>
 <script src="js/core/checks.js"></script>
 <script src="js/strings.js"></script>
 <script src="js/demo.js"></script>
@@ -882,6 +883,7 @@
 <script src="js/platform/native.js"></script>
 <script src="js/platform/app.js"></script>
 <script src="js/platform/display.js"></script>
+<script src="js/platform/notify.js"></script>
 <!-- The camera pulse engine and its signal-quality check. The camera pulse
      is on in every build (Amin, 15 October 2026), so the engine is read at
      start-up wherever the page runs; camPulseAvailable() decides whether the
@@ -912,7 +914,7 @@
 // their own. This gives their functions back the names the rest of this
 // file has always used. Words, screens and saving stay here.
 const {pad2, localDateKey, todayKey, parseDateKey, isDateKey, addDays, daysBetween, lastNDays,
-  daysFromTo, nowHHMM, toMin, isHHMM, gregorianToEthiopian, ethTime}=CC.calendar;
+  daysFromTo, nowHHMM, nowMin, toMin, isHHMM, gregorianToEthiopian, ethTime}=CC.calendar;
 const {fastingSeasonsNow, openFast, autoCloseFasting, fastingIn}=CC.seasons;
 const {medDueOn, warfarinDoseOn, computePlan, ensurePlans, keyInfo, doseEntry, tally,
   carryMarkedDoses}=CC.doses;
@@ -924,6 +926,7 @@ const {injNextDue, injDaysLeft, injAdherence, injLateness, injCompletionGood}=CC
 const {weightGain, weightChange, FLAGS_NOW, FLAGS_TODAY, isSevereSymptom, symptomDays, lastMood,
   moodDue, moodScore, moodPositive}=CC.health;
 const {dueReminders}=CC.reminders;
+const {plan:alarmPlan, id:alarmId}=CC.alarms;
 const {num, weightOk, VITAL_LIMITS, cleanVital, doseNeedsCheck, inrCheck, targetOk, injIntervalOk}=CC.checks;
 
 function formatEcShort(ec, lang){
@@ -1201,6 +1204,7 @@ function save(){
   if(!writeState(profiles.active, S)){
     if(!saveWarned){ saveWarned=true; showToast(L('saveFailed')); }
   }else saveWarned=false;
+  syncNativeAlarms();
 }
 function saveProfiles(){ try{ localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles)); }catch(e){} }
 function loadGlobal(){
@@ -2699,7 +2703,7 @@ function renderDemoSettings(){
 }
 // Keys for the "What is new" page. Each later addition appends a key that
 // exists in all three languages. The page only lists these.
-const WHATS_NEW_KEYS=['whatsNew1','whatsNew2'];
+const WHATS_NEW_KEYS=['whatsNew1','whatsNew2','whatsNew3'];
 function openWhatsNew(){
   const el=$('whatsNewBody');
   if(!el) return;
@@ -2767,18 +2771,20 @@ function renderAbout(){
 function renderReminders(){
   const el=$('remindersBlock');
   if(deferIfBusy(el, renderReminders)) return;
+  const native=window.Platform && Platform.notify && Platform.notify.inApp();
   const perm=('Notification' in window) ? Notification.permission : 'unsupported';
-  el.innerHTML=`<p class="settings-row-sub">${esc(L('remHow'))}</p>
+  el.innerHTML=`<p class="settings-row-sub">${esc(L(native?'remAndroid':'remHow'))}</p>
     <button class="btn btn-solid ico i-calendar" data-act="exportIcs">${esc(L('icsBtn'))}</button>
     <label class="check-row mt-sm"><input type="checkbox" data-ch="calNames" ${S.settings.calNames?'checked':''}> ${esc(L('calNamesLabel'))}</label>
-    <p class="settings-row-sub">${esc(L('icsHint'))}</p>
-    <div class="divider"></div>
-    <p class="settings-row-sub">${esc(L('remOpenOnly'))}</p>
-    ${perm==='granted'
+    <p class="settings-row-sub">${esc(L(native?'remAndroidHint':'icsHint'))}</p>
+    ${native?'':`<div class="divider"></div><p class="settings-row-sub">${esc(L('remOpenOnly'))}</p>`}
+    ${native
+      ? `<button class="btn btn-ghost ico i-bell" data-act="alarmPerm">${esc(L('alarmPermBtn'))}</button><button class="btn btn-ghost ico i-bell" data-act="alarmTest">${esc(L('alarmTestBtn'))}</button>`
+      : (perm==='granted'
       ? `<p class="settings-row-sub status-ok mt-sm">${esc(L('notifOnStatus'))}</p><button class="btn btn-ghost ico i-bell" data-act="testNotif">${esc(L('testNotifBtn'))}</button>`
       : perm==='unsupported'
         ? `<p class="settings-row-sub status-warn mt-sm">${esc(L('notifUnsupported'))}</p>`
-        : `<button class="btn btn-ghost ico i-bell" data-act="enableNotif">${esc(L('t-enableNotifBtn'))}</button>`}`;
+        : `<button class="btn btn-ghost ico i-bell" data-act="enableNotif">${esc(L('t-enableNotifBtn'))}</button>`)}`;
 }
 function renderStorageStatus(){
   const bs=$('backupStatus');
@@ -3326,6 +3332,8 @@ const ACT={
   exportIcs:()=>exportIcs(),
   testNotif:()=>testNotification(),
   enableNotif:()=>requestNotificationPermission(),
+  alarmPerm:()=>requestNativeAlarms(),
+  alarmTest:()=>testNativeAlarm(),
   backupNow:()=>backupNow(),
   backupLater:()=>{ G.backupSnooze=addDays(todayKey(),7); saveGlobal(); renderActiveAlerts(); }
 };
@@ -4199,6 +4207,68 @@ function checkReminders(){
   });
 }
 
+// Alarms that ring when the app is closed. The browser cannot do this, so
+// outside Android this does nothing and the calendar file stays.
+// The words never include a dose. The sample record is skipped.
+function alarmAtMillis(day, time){
+  const d=parseDateKey(day), m=toMin(time);
+  if(!d || m==null || isNaN(d.getTime())) return null;
+  d.setHours(Math.floor(m/60), m%60, 0, 0);
+  return d.getTime();
+}
+function nativeAlarmNotes(){
+  if(!profiles || !alarmPlan) return [];
+  const many=profiles.list.length>1;
+  const notes=[], used=new Set();
+  profiles.list.forEach(p=>{
+    if(profileIsDemo(p)) return;
+    const st=p.id===profiles.active?S:readState(p.id);
+    if(!st || st.demo) return;
+    const who=many?(p.name||L('unnamed')):'';
+    alarmPlan(st,{today:todayKey(), nowMin:nowMin(), days:7, warfarinName:L('warfarinName')}).forEach(it=>{
+      let title=it.kind==='inj'?L('alarmInjTitle'):L('remTitle',{time:it.time});
+      let body=it.kind==='inj'
+        ? L(it.overdue?'alarmInjLate':'alarmInjBody')
+        : ((st.settings&&st.settings.calNames)?it.names.filter(Boolean).join(', '):L('remBody',{n:it.n}));
+      if(who) title=title+' - '+who;
+      const at=alarmAtMillis(it.day, it.time);
+      if(at==null || at<=Date.now()) return;
+      let nid=alarmId(p.id+'|'+it.kind+'|'+it.at);
+      while(used.has(nid)) nid=(nid%900000)+1001;
+      used.add(nid);
+      notes.push({id:nid, title, body, at, channel:it.kind==='inj'?'upcoming':'meds'});
+    });
+  });
+  return notes;
+}
+let lastAlarmKey='';
+function syncNativeAlarms(){
+  try{
+    if(!window.Platform || !Platform.notify || !Platform.notify.inApp()) return;
+    const notes=nativeAlarmNotes();
+    const key=JSON.stringify(notes);
+    if(key===lastAlarmKey) return;
+    lastAlarmKey=key;
+    Platform.notify.replace(notes);
+  }catch(e){}
+}
+function requestNativeAlarms(){
+  if(!window.Platform || !Platform.notify || !Platform.notify.inApp()){ requestNotificationPermission(); return; }
+  Platform.notify.request().then(function(){
+    lastAlarmKey='';
+    syncNativeAlarms();
+    showToast(L('notifEnabledToast'));
+  });
+}
+function testNativeAlarm(){
+  if(!window.Platform || !Platform.notify || !Platform.notify.inApp()){ testNotification(); return; }
+  Platform.notify.ping({
+    id:7, title:L('alarmTestTitle'), body:L('alarmTestBody'),
+    at:Date.now()+60000, channel:'meds'
+  });
+  showToast(L('alarmTestSet'));
+}
+
 // ---- The clock ----
 let lastMinuteKey='';
 function tick(){
@@ -4248,7 +4318,7 @@ function init(){
   window.addEventListener('pageshow', ()=>tick());
   window.addEventListener('resize', drawWeightChart);
   Platform.app.onBack(handleBack);
-  setTimeout(checkReminders, FIRST_REMINDER_CHECK_MS);
+  setTimeout(function(){ checkReminders(); syncNativeAlarms(); }, FIRST_REMINDER_CHECK_MS);
 }
 document.addEventListener('DOMContentLoaded', init);
 

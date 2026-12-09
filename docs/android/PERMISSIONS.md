@@ -39,9 +39,13 @@ The GitHub Actions build prints the APK's final list in its log (step
 
 ### Later phases
 
-- **Phase 4** (reminders) adds `POST_NOTIFICATIONS` (asked for after the
-  first medicine is added), `SCHEDULE_EXACT_ALARM` (never `USE_EXACT_ALARM`)
-  and `RECEIVE_BOOT_COMPLETED`, through `@capacitor/local-notifications`.
+- **Version 5** (this branch) adds reminders that ring when the app is
+  closed, through `@capacitor/local-notifications`. The plugin's own
+  manifest asks for `POST_NOTIFICATIONS` (the person is asked from
+  Settings, Allow reminders), `SCHEDULE_EXACT_ALARM` (never
+  `USE_EXACT_ALARM`), `RECEIVE_BOOT_COMPLETED` and `WAKE_LOCK`. The app
+  file above still asks only for `CAMERA`. `INTERNET` stays removed.
+- **Phase 4** in the old work order is this same reminder step.
 - **Camera pulse** is on in every build (Amin's decision, 15 October 2026,
   `DECISIONS.md`). See "Camera" below.
 - **Never:** `CALL_PHONE` (call buttons only open the dialer),

@@ -701,7 +701,18 @@ T2.en={
   whatsNew1:"This page, so you can see what version 5 adds.",
   whatsNew2:"One tap reloads the made-up sample record. A real record on this phone is not changed.",
   demoResetBtn:"Reload sample",
-  demoResetToast:"Sample record reloaded"
+  demoResetToast:"Sample record reloaded",
+  whatsNew3:"On the Android app, reminders for medicines, warfarin and the penicillin date ring even when the app is closed. A reminder never includes a dose.",
+  remAndroid:"On this phone, reminders ring at the medicine times you entered, and on the penicillin date, even when the app is closed.",
+  remAndroidHint:"Add the calendar file as well if you want the phone's own calendar to ring. Allow alarms for this app in the phone's Settings if a reminder is late. A reminder never includes a dose.",
+  alarmPermBtn:"Allow reminders",
+  alarmTestBtn:"Send a test reminder in 1 minute",
+  alarmTestTitle:"Test reminder",
+  alarmTestBody:"If you can read this, reminders can ring when the app is closed.",
+  alarmTestSet:"A test reminder will ring in 1 minute.",
+  alarmInjTitle:"Penicillin injection",
+  alarmInjBody:"The injection date you entered is here. Open the app to show the nurse the order.",
+  alarmInjLate:"The injection date you entered has passed. Open the app and show the nurse the order."
 };
 
 
@@ -1003,7 +1014,18 @@ T2.am={
   whatsNew1:"ይህ ገጽ፣ ስሪት 5 ምን እንደጨመረ ለማየት።",
   whatsNew2:"አንድ መታ የናሙና መዝገቡን እንደገና ይጭናል። በዚህ ስልክ ላይ ያለ እውነተኛ መዝገብ አይቀየርም።",
   demoResetBtn:"ናሙናውን እንደገና ጫን",
-  demoResetToast:"የናሙና መዝገብ እንደገና ተጭኗል"
+  demoResetToast:"የናሙና መዝገብ እንደገና ተጭኗል",
+  whatsNew3:"በአንድሮይድ መተግበሪያ ላይ የመድሃኒት፣ የዋርፋሪን እና የፔኒሲሊን ቀን ማሳወቂያዎች መተግበሪያው ተዘግቶም ይጮሃሉ። ማሳወቂያው መጠን አይጨምርም።",
+  remAndroid:"በዚህ ስልክ ላይ ማሳወቂያዎች ያስገቡትን የመድሃኒት ሰዓት እና የፔኒሲሊን ቀን ይጮሃሉ፣ መተግበሪያው ተዘግቶም።",
+  remAndroidHint:"የስልኩ ካሌንደርም እንዲጮህ ከፈለጉ የካሌንደር ፋይሉንም ይጨምሩ። ማሳወቂያ ዘግይቶ ከመጣ በስልኩ ቅንብር ውስጥ ለዚህ መተግበሪያ ማንቂያ ይፍቀዱ። ማሳወቂያው መጠን አይጨምርም።",
+  alarmPermBtn:"ማሳወቂያ ፍቀድ",
+  alarmTestBtn:"የሙከራ ማሳወቂያ ከ1 ደቂቃ በኋላ ላክ",
+  alarmTestTitle:"የሙከራ ማሳወቂያ",
+  alarmTestBody:"ይህን ማንበብ ከቻሉ ማሳወቂያዎች መተግበሪያው ተዘግቶ ሊጮሁ ይችላሉ።",
+  alarmTestSet:"የሙከራ ማሳወቂያ ከ1 ደቂቃ በኋላ ይጮሃል።",
+  alarmInjTitle:"የፔኒሲሊን መርፌ",
+  alarmInjBody:"ያስገቡት የመርፌ ቀን ደርሷል። ትዕዛዙን ለነርሷ ለማሳየት መተግበሪያውን ይክፈቱ።",
+  alarmInjLate:"ያስገቡት የመርፌ ቀን አልፏል። መተግበሪያውን ከፍተው ትዕዛዙን ለነርሷ ያሳዩ።"
 };
 
 
@@ -1305,5 +1327,16 @@ T2.or={
   whatsNew1:"Fuulli kun waan vershinii 5 dabalame agarsiisa.",
   whatsNew2:"Tuqaan tokko galmee fakkeenyaa irra deebisee fe'a. Galmeen dhugaa bilbila kana irra jiru hin jijjiiramu.",
   demoResetBtn:"Fakkeenya irra deebi'ii fe'i",
-  demoResetToast:"Galmeen fakkeenyaa irra deebi'amee fe'ameera"
+  demoResetToast:"Galmeen fakkeenyaa irra deebi'amee fe'ameera",
+  whatsNew3:"Appii Andirooyidii irratti yaadachiisni qorichaa, warfaariinii fi guyyaa pheenisiliinii appiin cufameyyuu iyyu. Yaadachiisni doozii hin hammatu.",
+  remAndroid:"Bilbila kana irratti yaadachiisni sa'aatii qorichaa ati galchite fi guyyaa pheenisiliinii iyyu, appiin cufameyyuu.",
+  remAndroidHint:"Kalaandariin bilbilaa iyyuu yoo barbaadde faayila kalaandarii sanaas dabali. Yaadachiisni yoo harkifate, Settings bilbilaa keessatti alarmii appii kanaaf hayyami. Yaadachiisni doozii hin hammatu.",
+  alarmPermBtn:"Yaadachiisa hayyami",
+  alarmTestBtn:"Yaadachiisa yaalii daqiiqaa 1 booda ergi",
+  alarmTestTitle:"Yaadachiisa yaalii",
+  alarmTestBody:"Kana yoo dubbisuu dandeesse, yaadachiisni appiin cufameyyuu iyyuu danda'a.",
+  alarmTestSet:"Yaadachiisni yaalii daqiiqaa 1 booda ni iyya.",
+  alarmInjTitle:"Lilmoo pheenisiliinii",
+  alarmInjBody:"Guyyaan lilmoo ati galchite as gaheera. Ajaja narsiitti agarsiisuuf appii bani.",
+  alarmInjLate:"Guyyaan lilmoo ati galchite darbeera. Appii banuun ajaja narsiitti agarsiisi."
 };
