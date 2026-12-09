@@ -1285,3 +1285,9 @@ a.btn{text-decoration:none;}
 .easy-mode .nav-item span, .easy-mode .tab-head h2{
   position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);
 }
+
+/* The same time-in-range percent, drawn once, with Ethiopian months. */
+.ttr-chart{margin-top:var(--sp-md);}
+.ttr-bar{height:var(--sp-md); background:var(--surface-3); border-radius:0;}
+.ttr-fill{height:100%; background:var(--accent); border-radius:0;}
+.ttr-months{margin-top:var(--sp-sm); font-size:var(--fs-xs); color:var(--ink-3); line-height:1.4;}

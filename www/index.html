@@ -2189,6 +2189,32 @@ function toggleWarfarin(){
   refreshTodayPlan(); save();
   renderAll();
 }
+// Month names across the same window timeInRange already uses. The bar
+// repeats that percent. It does not work out a new one.
+function ethSpan(fromKey, toKey){
+  const out=[];
+  let d=fromKey, guard=0;
+  while(d && toKey && d<=toKey && guard++<400){
+    const ec=gregorianToEthiopian(parseDateKey(d));
+    const m=ETHIOPIAN_MONTHS[ec.month-1];
+    if(m){
+      const name=currentLang==='am'?m.am:currentLang==='or'?m.om:m.en;
+      const label=name+' '+ec.year;
+      if(out[out.length-1]!==label) out.push(label);
+    }
+    d=addDays(d,1);
+  }
+  return out;
+}
+function ttrChartHtml(ttr, fromKey, toKey){
+  if(!ttr) return '';
+  const months=ethSpan(fromKey, toKey);
+  return `<div class="ttr-chart">
+    <div class="ttr-bar" aria-hidden="true"><div class="ttr-fill" style="width:${ttr.pct}%"></div></div>
+    <p class="ttr-months">${months.map(esc).join(' · ')}</p>
+    <p class="hint-line">${esc(L('ttrSame',{pct:ttr.pct}))}</p>
+  </div>`;
+}
 function renderWarfarinSetup(){
   const sw=$('warfarinSwitch'), body=$('warfarinSetupBody'), W=S.warfarin;
   sw.classList.toggle('on', W.enabled);
@@ -2237,7 +2263,7 @@ function renderWarfarinSetup(){
       <input class="form-field" id="inrValue" type="number" step="0.1" min="0.5" max="15" inputmode="decimal" placeholder="INR" aria-label="INR">
       <button class="btn btn-solid" data-act="addInr">${esc(L('t-saveInr'))}</button>
     </div>
-    ${ttr ? `<p class="stat-line ${ttrGood(ttr.pct)?'good':'warn'}">${esc(L('ttrLine'))} <b>${ttr.pct}%</b> · ${esc(L('ttrFrom',{n:ttr.n}))}</p>`
+    ${ttr ? `<p class="stat-line ${ttrGood(ttr.pct)?'good':'warn'}">${esc(L('ttrLine'))} <b>${ttr.pct}%</b> · ${esc(L('ttrFrom',{n:ttr.n}))}</p>${ttrChartHtml(ttr, addDays(todayKey(),-180), todayKey())}`
           : (W.target.lo==null ? `<p class="stat-line muted">${esc(L('ttrNeedsTarget'))}</p>` : '')}
     <div id="inrList">${inr.length ? inr.map(r=>{
       const st=inrStatus(r.value, W.target);
@@ -2808,7 +2834,7 @@ function renderDemoSettings(){
 }
 // Keys for the "What is new" page. Each later addition appends a key that
 // exists in all three languages. The page only lists these.
-const WHATS_NEW_KEYS=['whatsNew1','whatsNew2','whatsNew3','whatsNew4','whatsNew5','whatsNew6','whatsNew7','whatsNew8'];
+const WHATS_NEW_KEYS=['whatsNew1','whatsNew2','whatsNew3','whatsNew4','whatsNew5','whatsNew6','whatsNew7','whatsNew8','whatsNew9'];
 function openWhatsNew(){
   const el=$('whatsNewBody');
   if(!el) return;

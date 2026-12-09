@@ -442,6 +442,7 @@ summary QR keys are `whatsNew4`, `qrBtn`, `qrTitle`, `qrIntro`, `qrPart`,
 oximeter check keys are `whatsNew7`, `benchTitle`, `benchOpen`, `benchIntro`,
 `benchCam`, `benchOx`, `benchAdd`, `benchNeed`, `benchFull`, `benchCount`,
 `benchMean`, `benchAgree`, `benchNotStudy`, `benchFew`, `benchClear` and `benchClearAsk`. Picture mode
-keys are `whatsNew8`, `easyLabel`, `easyOff`, `easyOn` and `easyHint`. Later
-version 5 keys are added in the same place and need the same check.
+keys are `whatsNew8`, `easyLabel`, `easyOff`, `easyOn` and `easyHint`. The
+time-in-range bar keys are `whatsNew9` and `ttrSame`. Later version 5 keys
+are added in the same place and need the same check.
 
