@@ -14,7 +14,7 @@ starts on its own (skip it any time). The first screen and the sample come
 in English, Amharic and Afaan Oromo. The demo runs in the browser and keeps
 anything you type in that browser only.
 
-Version 4.0 (Android app in progress). The web demo is built from the same
+Version 5.0. The web demo is built from the same
 code, on every push to `main` (see `docs/demo-build.md`).
 
 > **Not a medical device.** Cardiac Companion is a personal record and reminder
@@ -49,6 +49,56 @@ code, on every push to `main` (see `docs/demo-build.md`).
   an optional PIN lock (see Privacy below).
 - Has a made-up sample record and a short guided tour, for showing the app.
 
+## Version 5
+
+Added on top of 4.0. Doses, warning-sign wording and the other medical
+rules are unchanged. The app still never works out a dose.
+
+- **What is new, and the sample reload.** Settings opens a short page of
+  what version 5 adds. One tap reloads the made-up sample record. A real
+  record on the phone is not changed.
+- **Reminders when the Android app is closed.** Medicines, the warfarin
+  time and the penicillin date ring through the phone's own notifications.
+  The text never includes a dose. In a browser, reminders still ring only
+  while the page is open, and the calendar file is still there.
+- **Visit summary as QR codes.** The same English summary for the doctor,
+  shown as codes a clinic phone can scan with no internet. It is not a web
+  address and not a new dose. A long summary uses more than one code.
+- **Camera pulse quality model.** A small model on the phone rates the
+  camera signal. It was trained on the public Brno University of Technology
+  Smartphone PPG Database (BUT PPG), version 2.0.0 (Nemcova, Smisek,
+  Vargova, Marsanova, Vitek, Smital, Filipenska, Sikorova and Galik, 2024,
+  doi:10.13026/tn53-8153), mixed with labelled made-up windows, because a
+  model trained only on that set hid some clean phone readings. Training
+  script: `tools/train-but-ppg.js`. Notes: `docs/pulse-quality-model.md`.
+  A poor signal still shows no number. A dark finger or an open lens is
+  still refused before the model. It is still not a medical device.
+- **A reminder from the person's own log.** A second small model, trained
+  only on made-up logs (`tools/train-risk.js`), may remind when doses in
+  the last two weeks were often not marked, or when the supply that was
+  entered may run low. It says nothing until at least four marks are
+  recorded. It never suggests a dose. The two weight files together are
+  under 25 KB. Neither model uses the network.
+- **Camera and oximeter page.** In Settings, type a camera pulse and a
+  pulse oximeter number for 15 to 20 people. From 15 pairs the page shows
+  the average difference and a simple agreement range. It says this is not
+  a clinical study. The numbers are not part of a medicine record and are
+  not in the backup.
+- **Picture mode.** Off until it is turned on in Settings. Today becomes
+  big pictures and one tap (taken, missed, show the nurse, warning signs).
+  The warfarin number is the saved dose, not a calculation. A screen
+  reader still hears the words.
+- **Time in range on the Ethiopian calendar.** The same time-in-range
+  percent is also drawn as a bar, with the Ethiopian month names for that
+  window. It is not a new result and it does not suggest a dose.
+- **Saving files on Android.** A visit summary PDF, a backup and a CSV
+  open the phone's share sheet. The family update does too, as plain
+  text. Closing the sheet does not count as saved. In a browser the
+  file still downloads, and the family update is still copied.
+
+Amharic and Afaan Oromo lines added for these screens are drafts. They are
+listed in `docs/NEEDS-CLINICAL-REVIEW.md` and still need a native speaker.
+
 ## What it does not do
 
 - It never works out, rounds or changes a dose. It shows what was entered.
@@ -76,9 +126,14 @@ spacing and the header language control look a little different now.
 
 - **No account, no cloud, no servers.** Everything is stored on the phone
   only. The Android app has no internet permission, no analytics, no ads, no
-  crash reporting and no remote code or fonts. Its only permission is the
-  camera, asked for when you tap "Measure with camera". Camera frames are
-  never saved or sent. Android's automatic cloud backup is switched off.
+  crash reporting and no remote code or fonts. The app's own manifest asks
+  only for the camera, and only when you tap "Measure with camera". Camera
+  frames are never saved or sent. Closed-app reminders come from the
+  notifications plugin, which also asks to post notifications, to schedule
+  alarms (not the exact-alarm permission the project forbids), to start
+  after a restart, and to keep the processor awake for that alarm. Those
+  are not in the app's own manifest. Sharing a file adds no permission.
+  Android's automatic cloud backup is switched off.
 - **Data leaves the phone only when you choose to share a file**, such as a
   backup, a PDF summary, a CSV export or a calendar file.
 - **Backups are encrypted.** "Back up now" asks for a passphrase and encrypts
@@ -180,13 +235,16 @@ The safety rules are in `docs/PROJECT-RULES.md`. The short version:
 
 ## Known limits
 
-- Reminders only ring while the app is open or was used recently. For
-  alarms that ring when it is closed, the app can add the times to the
-  phone's calendar. Android's own notifications come in a later phase.
-- Saving and sharing files (backup, PDF, CSV) inside the Android app comes
-  in a later phase. In a browser they work now.
+- On the Android app, medicine, warfarin and penicillin reminders ring at
+  the times you entered even when the app is closed. A reminder never
+  includes a dose. In a browser, reminders only ring while the page is
+  open; add the calendar file for alarms when it is closed.
+- On the Android app, a backup, a PDF or a CSV opens the phone's share
+  sheet so the file can be kept. Closing the sheet does not count as
+  saved. In a browser the file still downloads.
 - The camera pulse has not been checked against a pulse oximeter on real
-  phones yet. `docs/pulse-accuracy-check.md` says how.
+  phones yet. Settings has a page to type those pairs. How to run the
+  check is in `docs/pulse-accuracy-check.md`.
 - The Amharic and Oromo strings added in version 3 and later still need a
   review by a native speaker.
 - Open questions for the clinical lead are in `docs/NEEDS-CLINICAL-REVIEW.md`

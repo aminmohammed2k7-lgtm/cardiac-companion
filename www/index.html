@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#EEF1EE">
 <title>Cardiac Companion</title>
 <!--
-  Cardiac Companion: a patient's own medicine record. Version 4.0.
+  Cardiac Companion: a patient's own medicine record. Version 5.0.
 
   What this is: a log. The patient and their clinician put the numbers in.
   The app remembers them, counts down to what is due, and prints a summary
@@ -25,8 +25,10 @@
   Where things are:
     css/app.css        the styles. docs/DESIGN-DECISIONS.md explains them.
     js/strings.js      every word, in English, Amharic and Afaan Oromo
-    js/core/           the medical rules, tested in Node (npm test)
+    js/core/           the medical rules, tested in Node (npm test).
+                       Version 5 adds qr.js, alarms.js, risk.js and bench.js.
     js/platform/       the only code that talks to Android
+                       (notify.js for reminders, files.js for the share sheet)
     js/demo.js         the made-up sample record (demo mode)
     js/secure.js       encrypted backups and the PIN lock
     ppg-engine.js      the camera pulse engine
@@ -40,12 +42,15 @@
   marked "(camera)". Beat-to-beat variation is shown only when the engine
   judges it reliable, and an "uneven beats" note never names a condition.
   pulse-quality.js rates each reading (0 to 100 confidence) and a poor one
-  shows no number. Its weights, once trained from oximeter recordings, are
-  in pulse-quality-weights.js. It is an estimate, not a measurement.
+  shows no number. The shipped weights were trained on the public BUT PPG
+  set plus labelled made-up windows (pulse-quality-weights.js,
+  tools/train-but-ppg.js). A dark finger or an open lens is refused before
+  the model. It is an estimate, not a measurement.
 
-  Reminders: until Android's own notifications are added (work order
-  phase 4), the app notifies while it is open. It can also write the
-  schedule into the phone's calendar, which rings even offline.
+  Reminders: on Android, local notifications ring for medicines, the
+  warfarin time and the penicillin date even when the app is closed. The
+  text never includes a dose. In a browser the app notifies while it is
+  open, and it can still write the schedule into the phone's calendar.
 
   Data: everything stays on the phone, one record per person, with a
   one-file backup. Nothing is sent anywhere.
@@ -104,6 +109,7 @@
       <p><strong data-t="demoBannerTitle">Sample record</strong><span data-t="demoBannerText">Hana, 19, from Addis Ababa, is made up. She is not a real patient. She has rheumatic heart disease, with a monthly penicillin injection and warfarin.</span></p>
       <div class="demo-banner-actions">
         <button type="button" class="btn btn-ghost btn-small" onclick="startTour()" data-t="demoTourBtn">Take the tour</button>
+        <button type="button" class="btn btn-ghost btn-small" onclick="resetDemo()" data-t="demoResetBtn">Reload sample</button>
         <button type="button" class="btn btn-ghost btn-small" onclick="exitDemo()" data-t="demoExitBtn">Exit demo</button>
       </div>
     </div>
@@ -118,6 +124,8 @@
         <button class="who-btn" id="whoBtn" hidden onclick="openPanel('settingsPanel','profilesSection')"></button>
       </div>
 
+      <div id="easyToday" class="easy-today" hidden></div>
+      <div id="todayDetail">
       <div class="desktop-2col">
         <div>
           <!-- WARFARIN: today's dose, the biggest number on the page -->
@@ -259,6 +267,7 @@
             </div>
           </section>
         </div>
+      </div>
       </div>
     </section>
 
@@ -521,6 +530,14 @@
   </div>
 </div>
 
+<div class="panel" id="whatsNewPanel" role="dialog" aria-modal="true" aria-labelledby="whatsNewHeading" hidden>
+  <div class="panel-head">
+    <h2 class="panel-title" id="whatsNewHeading" data-t="whatsNewTitle">What is new in version 5</h2>
+    <button class="icon-btn ico i-close" onclick="closePanel('whatsNewPanel')" data-ta="closeLabel" aria-label="Close"></button>
+  </div>
+  <div class="panel-body settings-pad" id="whatsNewBody"></div>
+</div>
+
 <!-- Notifications -->
 <div class="panel" id="notifPanel" role="dialog" aria-modal="true" aria-labelledby="notifTitle" hidden>
   <div class="panel-head">
@@ -550,6 +567,14 @@
         <span class="settings-row-sub" id="demoSettingsText">About six months for a made-up young woman in Ethiopia with rheumatic heart disease, on warfarin and a monthly penicillin injection.</span>
       </div>
       <button type="button" class="settings-row" id="demoSettingsBtn" onclick="onDemoSettings()">Try the sample record</button>
+      <button type="button" class="settings-row" id="demoResetSettingsBtn" onclick="resetDemo()" data-t="demoResetBtn" hidden>Reload sample</button>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <p class="settings-section-title" data-t="whatsNewTitle">What is new in version 5</p>
+    <div class="settings-block">
+      <button type="button" class="settings-row" id="whatsNewBtn" onclick="openWhatsNew()" data-t="whatsNewOpen">What is new in version 5</button>
     </div>
   </div>
 
@@ -568,6 +593,14 @@
         <div class="seg-control" role="group" id="textSizeSeg">
           <button onclick="setBigText(false)" data-t="textNormal">Normal</button>
           <button onclick="setBigText(true)" data-t="textLarge">Large</button>
+        </div>
+      </div>
+      <div class="settings-row stack">
+        <span class="settings-row-label" data-t="easyLabel">Picture mode</span>
+        <span class="settings-row-sub" data-t="easyHint">Big pictures and one tap, for someone who does not read. Off until you turn it on. A screen reader still hears the words.</span>
+        <div class="seg-control" role="group" id="easySeg">
+          <button type="button" onclick="setEasyMode(false)" data-t="easyOff">Off</button>
+          <button type="button" onclick="setEasyMode(true)" data-t="easyOn">On</button>
         </div>
       </div>
       <div class="settings-row stack">
@@ -625,6 +658,13 @@
   <div class="settings-section">
     <p class="settings-section-title" data-t="remindersTitle">Reminders</p>
     <div class="settings-block settings-pad" id="remindersBlock"></div>
+  </div>
+
+  <div class="settings-section">
+    <p class="settings-section-title" data-t="benchTitle">Camera and oximeter</p>
+    <div class="settings-block">
+      <button type="button" class="settings-row" onclick="openBench()" data-t="benchOpen">Compare camera pulse with an oximeter</button>
+    </div>
   </div>
 
   <div class="settings-section">
@@ -747,6 +787,22 @@
   <div class="panel-body" id="previewBody"></div>
 </div>
 
+<div class="panel" id="qrPanel" role="dialog" aria-modal="true" aria-labelledby="qrHeading" hidden>
+  <div class="panel-head">
+    <h2 class="panel-title" id="qrHeading" data-t="qrTitle">Visit summary as QR</h2>
+    <button class="icon-btn ico i-close" onclick="closePanel('qrPanel')" data-ta="closeLabel" aria-label="Close"></button>
+  </div>
+  <div class="panel-body" id="qrBody"></div>
+</div>
+
+<div class="panel" id="benchPanel" role="dialog" aria-modal="true" aria-labelledby="benchHeading" hidden>
+  <div class="panel-head">
+    <h2 class="panel-title" id="benchHeading" data-t="benchTitle">Camera and oximeter</h2>
+    <button class="icon-btn ico i-close" onclick="closePanel('benchPanel')" data-ta="closeLabel" aria-label="Close"></button>
+  </div>
+  <div class="panel-body settings-pad" id="benchBody"></div>
+</div>
+
 <!-- Camera pulse: an estimate from the phone camera (ppg-engine.js) -->
 <div class="panel" id="pulsePanel" role="dialog" aria-modal="true" aria-labelledby="pulseTitle" hidden>
   <div class="panel-head">
@@ -854,17 +910,24 @@
 <script src="js/core/seasons.js"></script>
 <script src="js/core/doses.js"></script>
 <script src="js/core/supply.js"></script>
+<script src="js/risk-weights.js"></script>
+<script src="js/core/risk.js"></script>
 <script src="js/core/warfarin.js"></script>
 <script src="js/core/injection.js"></script>
 <script src="js/core/health.js"></script>
 <script src="js/core/reminders.js"></script>
+<script src="js/core/alarms.js"></script>
+<script src="js/core/qr.js"></script>
 <script src="js/core/checks.js"></script>
+<script src="js/core/bench.js"></script>
 <script src="js/strings.js"></script>
 <script src="js/demo.js"></script>
 <script src="js/secure.js"></script>
 <script src="js/platform/native.js"></script>
 <script src="js/platform/app.js"></script>
 <script src="js/platform/display.js"></script>
+<script src="js/platform/notify.js"></script>
+<script src="js/platform/files.js"></script>
 <!-- The camera pulse engine and its signal-quality check. The camera pulse
      is on in every build (Amin, 15 October 2026), so the engine is read at
      start-up wherever the page runs; camPulseAvailable() decides whether the
@@ -895,7 +958,7 @@
 // their own. This gives their functions back the names the rest of this
 // file has always used. Words, screens and saving stay here.
 const {pad2, localDateKey, todayKey, parseDateKey, isDateKey, addDays, daysBetween, lastNDays,
-  daysFromTo, nowHHMM, toMin, isHHMM, gregorianToEthiopian, ethTime}=CC.calendar;
+  daysFromTo, nowHHMM, nowMin, toMin, isHHMM, gregorianToEthiopian, ethTime}=CC.calendar;
 const {fastingSeasonsNow, openFast, autoCloseFasting, fastingIn}=CC.seasons;
 const {medDueOn, warfarinDoseOn, computePlan, ensurePlans, keyInfo, doseEntry, tally,
   carryMarkedDoses}=CC.doses;
@@ -907,6 +970,7 @@ const {injNextDue, injDaysLeft, injAdherence, injLateness, injCompletionGood}=CC
 const {weightGain, weightChange, FLAGS_NOW, FLAGS_TODAY, isSevereSymptom, symptomDays, lastMood,
   moodDue, moodScore, moodPositive}=CC.health;
 const {dueReminders}=CC.reminders;
+const {plan:alarmPlan, id:alarmId}=CC.alarms;
 const {num, weightOk, VITAL_LIMITS, cleanVital, doseNeedsCheck, inrCheck, targetOk, injIntervalOk}=CC.checks;
 
 function formatEcShort(ec, lang){
@@ -935,7 +999,7 @@ let profiles=null;          // {list:[{id,name}], active}
 // pinLock is the optional PIN lock: null when off, else {salt, hash,
 // iterations} (a hash, never the PIN). pinTries counts wrong PINs, kept so
 // closing the app does not reset the wait. Neither goes into backups.
-let G={lastBackup:null, backupSnooze:null, persistAsked:false, bigText:false, pinLock:null, pinTries:{fails:0, waitUntil:0}};
+let G={lastBackup:null, backupSnooze:null, persistAsked:false, bigText:false, easyMode:false, pinLock:null, pinTries:{fails:0, waitUntil:0}};
 let pendingVital=null, pendingRhythm=null;
 let medForm=null;           // add/edit buffer for the medicine form
 let injForm=null;           // {date, reason} while recording an injection
@@ -1184,6 +1248,7 @@ function save(){
   if(!writeState(profiles.active, S)){
     if(!saveWarned){ saveWarned=true; showToast(L('saveFailed')); }
   }else saveWarned=false;
+  syncNativeAlarms();
 }
 function saveProfiles(){ try{ localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles)); }catch(e){} }
 function loadGlobal(){
@@ -1867,6 +1932,62 @@ function clearPulseRecordings(){
     renderDevSettings();
   }});
 }
+
+// Camera pulse typed next to a pulse oximeter. Its own storage key, never
+// a person's medicine record. The card only describes the numbers typed.
+const BENCH_KEY='cc-bench';
+function benchList(){
+  try{
+    const a=JSON.parse(localStorage.getItem(BENCH_KEY)||'[]');
+    return Array.isArray(a) ? a.filter(p=>p && typeof p.cam==='number' && typeof p.ox==='number') : [];
+  }catch(e){ return []; }
+}
+function saveBench(list){
+  try{ localStorage.setItem(BENCH_KEY, JSON.stringify(list)); return true; }
+  catch(e){ showToast(L('saveFailed')); return false; }
+}
+function openBench(){ renderBench(); openPanel('benchPanel'); }
+function renderBench(){
+  const el=$('benchBody');
+  if(!el || !window.CC || !CC.bench) return;
+  const list=benchList();
+  const card=CC.bench.agreement(list);
+  const rows=list.map((p,i)=>`<div class="log-row"><span class="log-date">${i+1}</span><span class="log-val">${esc(p.cam)} · ${esc(p.ox)}</span><button class="log-del" data-act="benchDel" data-i="${i}" aria-label="${esc(L('removeLabel'))}">${ICON_X}</button></div>`).join('');
+  let result='';
+  if(!card) result=`<p class="stat-line">${esc(L('benchFew'))}</p>`;
+  else result=`<p class="stat-line">${esc(L('benchCount',{n:card.n}))}</p>
+    <p class="stat-line"><b>${esc(L('benchMean',{n:card.mean}))}</b></p>
+    <p class="stat-line">${esc(L('benchAgree',{low:card.low, high:card.high}))}</p>
+    <p class="hint-line">${esc(L('benchNotStudy'))}</p>`;
+  el.innerHTML=`<p class="hint-line">${esc(L('benchIntro'))}</p>
+    <label class="field-label" for="benchCam">${esc(L('benchCam'))}</label>
+    <input class="form-field" id="benchCam" type="number" inputmode="numeric" min="20" max="250" step="1">
+    <label class="field-label" for="benchOx">${esc(L('benchOx'))}</label>
+    <input class="form-field" id="benchOx" type="number" inputmode="numeric" min="20" max="250" step="1">
+    <button class="btn btn-solid mt-md" data-act="benchAdd">${esc(L('benchAdd'))}</button>
+    <div class="mini-list mt-md">${rows}</div>
+    ${result}
+    ${list.length?`<button class="btn btn-ghost mt-md" data-act="benchClear">${esc(L('benchClear'))}</button>`:''}`;
+}
+function addBenchPair(){
+  const cam=cleanVital('pulse', $('benchCam').value);
+  const ox=cleanVital('pulse', $('benchOx').value);
+  if(cam==null || ox==null){ showToast(L('benchNeed')); return; }
+  const res=CC.bench.add(benchList(), Number(cam), Number(ox));
+  if(!res.ok){ showToast(L(res.reason==='full'?'benchFull':'benchNeed')); return; }
+  if(!saveBench(res.list)) return;
+  renderBench();
+}
+function removeBench(i){
+  if(!saveBench(CC.bench.removeAt(benchList(), i))) return;
+  renderBench();
+}
+function clearBench(){
+  ask({msg:L('benchClearAsk'), yes:'benchClear', no:ANSWER.cancel, danger:true, onYes:()=>{
+    try{ localStorage.removeItem(BENCH_KEY); }catch(e){}
+    renderBench();
+  }});
+}
 function vitalLabel(x){
   const name={pulse:L('t-pulseTile'), bp:L('t-bp'), spo2:L('t-spo2'), temp:L('t-temp')}[x.k]||x.k;
   let v=x.v+((VITAL_META[x.k]||{}).suffix||'');
@@ -2074,6 +2195,32 @@ function toggleWarfarin(){
   refreshTodayPlan(); save();
   renderAll();
 }
+// Month names across the same window timeInRange already uses. The bar
+// repeats that percent. It does not work out a new one.
+function ethSpan(fromKey, toKey){
+  const out=[];
+  let d=fromKey, guard=0;
+  while(d && toKey && d<=toKey && guard++<400){
+    const ec=gregorianToEthiopian(parseDateKey(d));
+    const m=ETHIOPIAN_MONTHS[ec.month-1];
+    if(m){
+      const name=currentLang==='am'?m.am:currentLang==='or'?m.om:m.en;
+      const label=name+' '+ec.year;
+      if(out[out.length-1]!==label) out.push(label);
+    }
+    d=addDays(d,1);
+  }
+  return out;
+}
+function ttrChartHtml(ttr, fromKey, toKey){
+  if(!ttr) return '';
+  const months=ethSpan(fromKey, toKey);
+  return `<div class="ttr-chart">
+    <div class="ttr-bar" aria-hidden="true"><div class="ttr-fill" style="width:${ttr.pct}%"></div></div>
+    <p class="ttr-months">${months.map(esc).join(' · ')}</p>
+    <p class="hint-line">${esc(L('ttrSame',{pct:ttr.pct}))}</p>
+  </div>`;
+}
 function renderWarfarinSetup(){
   const sw=$('warfarinSwitch'), body=$('warfarinSetupBody'), W=S.warfarin;
   sw.classList.toggle('on', W.enabled);
@@ -2122,7 +2269,7 @@ function renderWarfarinSetup(){
       <input class="form-field" id="inrValue" type="number" step="0.1" min="0.5" max="15" inputmode="decimal" placeholder="INR" aria-label="INR">
       <button class="btn btn-solid" data-act="addInr">${esc(L('t-saveInr'))}</button>
     </div>
-    ${ttr ? `<p class="stat-line ${ttrGood(ttr.pct)?'good':'warn'}">${esc(L('ttrLine'))} <b>${ttr.pct}%</b> · ${esc(L('ttrFrom',{n:ttr.n}))}</p>`
+    ${ttr ? `<p class="stat-line ${ttrGood(ttr.pct)?'good':'warn'}">${esc(L('ttrLine'))} <b>${ttr.pct}%</b> · ${esc(L('ttrFrom',{n:ttr.n}))}</p>${ttrChartHtml(ttr, addDays(todayKey(),-180), todayKey())}`
           : (W.target.lo==null ? `<p class="stat-line muted">${esc(L('ttrNeedsTarget'))}</p>` : '')}
     <div id="inrList">${inr.length ? inr.map(r=>{
       const st=inrStatus(r.value, W.target);
@@ -2553,6 +2700,15 @@ function renderInsights(){
     if(left!=null) out.push(left<0 ? {cls:'warn', text:L('insightInjectionOverdue',{days:-left})} : {cls:'', text:L('insightInjection',{days:left})});
   }
   if(S.fasting.on) out.push({cls:'', text:L('insightFasting')});
+  // A small model on the phone. It only adds a fixed reminder. It never
+  // reads a dose size and it never suggests one.
+  if(window.CC && CC.risk){
+    const note=CC.risk.remind(S, todayKey());
+    if(note && note.kind){
+      const key='risk'+note.kind.charAt(0).toUpperCase()+note.kind.slice(1);
+      out.push({cls:'', text:L(key)});
+    }
+  }
   el.innerHTML=out.map(o=>`<div class="insight-item ${o.cls}"><span class="insight-ic" aria-hidden="true"></span><span>${esc(o.text)}</span></div>`).join('');
 }
 function sumRangeDates(){
@@ -2584,6 +2740,7 @@ function renderVisit(){
     <div class="btn-col mt-md">
       <button class="btn btn-solid ico i-pdf" data-act="pdfDoctor">${esc(L('pdfDoctorBtn'))}</button>
       <button class="btn btn-ghost ico i-eye" data-act="previewSummary">${esc(L('showScreenBtn'))}</button>
+      <button class="btn btn-ghost" data-act="openQr">${esc(L('qrBtn'))}</button>
       <button class="btn btn-ghost ico i-share" data-act="shareFamily">${esc(L('t-shareSummary'))}</button>
     </div>`;
 }
@@ -2660,6 +2817,7 @@ function segActive(id, idx){
 function renderSettings(){
   segActive('themeSeg', document.documentElement.getAttribute('data-theme')==='dark'?1:0);
   segActive('textSizeSeg', G.bigText?1:0);
+  segActive('easySeg', G.easyMode?1:0);
   segActive('clockSeg', ['both','intl','eth'].indexOf(S.settings.clock));
   segActive('lowDaysSeg', [7,14,21].indexOf(S.settings.lowDays));
   renderProfiles(); renderAbout();
@@ -2674,10 +2832,41 @@ function renderSettings(){
   renderReminders(); renderStorageStatus(); renderDemoSettings(); renderLockSettings(); renderDevSettings();
 }
 function renderDemoSettings(){
-  const btn=$('demoSettingsBtn'), sub=$('demoSettingsText');
+  const btn=$('demoSettingsBtn'), sub=$('demoSettingsText'), reset=$('demoResetSettingsBtn');
   const on=!!(S && S.demo);
   if(sub) sub.textContent=L(on?'demoOnText':'demoOffText');
   if(btn) btn.textContent=L(on?'demoExitBtn':'demoStartBtn');
+  if(reset) reset.hidden=!on;
+}
+// Keys for the "What is new" page. Each later addition appends a key that
+// exists in all three languages. The page only lists these.
+const WHATS_NEW_KEYS=['whatsNew1','whatsNew2','whatsNew3','whatsNew4','whatsNew5','whatsNew6','whatsNew7','whatsNew8','whatsNew9','whatsNew10'];
+function openWhatsNew(){
+  const el=$('whatsNewBody');
+  if(!el) return;
+  el.innerHTML='<p class="settings-row-sub">'+esc(L('whatsNewIntro'))+'</p>'
+    +WHATS_NEW_KEYS.map(k=>'<p class="settings-row">'+esc(L(k))+'</p>').join('');
+  openPanel('whatsNewPanel');
+}
+// One tap puts the made-up sample back to the record demo.js builds for
+// today. It refuses to run on a real person's record, and it never writes
+// any key except the sample's own.
+function resetDemo(){
+  if(!(S && S.demo) || !CC.demo) return false;
+  const built=CC.demo.build(todayKey(), currentLang);
+  if(!built || built.demo!==true) return false;
+  if(!writeState(CC.demo.ID, built)){ showToast(L('saveFailed')); return false; }
+  loadActive();
+  ensurePlans(S); autoCloseFasting(S);
+  medForm=null; injForm=null;
+  moodDraft={q1:null,q2:null,open:false};
+  nmDraft={name:'',date:null};
+  save();
+  closePanel('settingsPanel');
+  switchTab('today');
+  renderAll();
+  showToast(L('demoResetToast'));
+  return true;
 }
 // While the sample is open, a person with no name and nothing recorded (the
 // empty record a new phone starts with) is left out of this list, so the
@@ -2719,18 +2908,20 @@ function renderAbout(){
 function renderReminders(){
   const el=$('remindersBlock');
   if(deferIfBusy(el, renderReminders)) return;
+  const native=window.Platform && Platform.notify && Platform.notify.inApp();
   const perm=('Notification' in window) ? Notification.permission : 'unsupported';
-  el.innerHTML=`<p class="settings-row-sub">${esc(L('remHow'))}</p>
+  el.innerHTML=`<p class="settings-row-sub">${esc(L(native?'remAndroid':'remHow'))}</p>
     <button class="btn btn-solid ico i-calendar" data-act="exportIcs">${esc(L('icsBtn'))}</button>
     <label class="check-row mt-sm"><input type="checkbox" data-ch="calNames" ${S.settings.calNames?'checked':''}> ${esc(L('calNamesLabel'))}</label>
-    <p class="settings-row-sub">${esc(L('icsHint'))}</p>
-    <div class="divider"></div>
-    <p class="settings-row-sub">${esc(L('remOpenOnly'))}</p>
-    ${perm==='granted'
+    <p class="settings-row-sub">${esc(L(native?'remAndroidHint':'icsHint'))}</p>
+    ${native?'':`<div class="divider"></div><p class="settings-row-sub">${esc(L('remOpenOnly'))}</p>`}
+    ${native
+      ? `<button class="btn btn-ghost ico i-bell" data-act="alarmPerm">${esc(L('alarmPermBtn'))}</button><button class="btn btn-ghost ico i-bell" data-act="alarmTest">${esc(L('alarmTestBtn'))}</button>`
+      : (perm==='granted'
       ? `<p class="settings-row-sub status-ok mt-sm">${esc(L('notifOnStatus'))}</p><button class="btn btn-ghost ico i-bell" data-act="testNotif">${esc(L('testNotifBtn'))}</button>`
       : perm==='unsupported'
         ? `<p class="settings-row-sub status-warn mt-sm">${esc(L('notifUnsupported'))}</p>`
-        : `<button class="btn btn-ghost ico i-bell" data-act="enableNotif">${esc(L('t-enableNotifBtn'))}</button>`}`;
+        : `<button class="btn btn-ghost ico i-bell" data-act="enableNotif">${esc(L('t-enableNotifBtn'))}</button>`)}`;
 }
 function renderStorageStatus(){
   const bs=$('backupStatus');
@@ -2752,6 +2943,54 @@ function setBigText(on){
   document.documentElement.classList.toggle('big-text', G.bigText);
   segActive('textSizeSeg', G.bigText?1:0);
   setTimeout(drawWeightChart, 50);
+}
+function setEasyMode(on){
+  G.easyMode=!!on; saveGlobal();
+  segActive('easySeg', G.easyMode?1:0);
+  renderEasy();
+}
+function applyEasyMode(){
+  const on=!!(G && G.easyMode);
+  document.documentElement.classList.toggle('easy-mode', on);
+  const detail=$('todayDetail');
+  const box=$('easyToday');
+  if(detail) detail.hidden=on;
+  if(box) box.hidden=!on;
+}
+// Today as big pictures and one tap. The words stay on the buttons for a
+// screen reader. The dose shown is the one already saved. Nothing is calculated.
+function renderEasy(){
+  const el=$('easyToday');
+  if(!el) return;
+  applyEasyMode();
+  if(!G || !G.easyMode || !S){ el.innerHTML=''; return; }
+  const t=todayKey();
+  let h='';
+  if(S.warfarin && S.warfarin.enabled){
+    const dose=warfarinDoseOn(S,t);
+    if(dose>0){
+      const e=doseEntry(S,t,'W');
+      h+=`<div class="easy-row"><span class="easy-num">${esc(fmtNum(dose))}</span>`+
+        easyTap('W', e)+`</div>`;
+    }
+  }
+  const plan=(S.dayPlan[t]||[]).filter(k=>k!=='W');
+  plan.forEach(k=>{
+    const info=keyInfo(S,k);
+    const name=info.med?info.med.name:k;
+    h+=`<div class="easy-row"><span class="easy-name">${esc(name)}</span>`+easyTap(k, doseEntry(S,t,k))+`</div>`;
+  });
+  if(S.injection && S.injection.enabled){
+    const left=injDaysLeft(S);
+    h+=`<button class="easy-hit ico i-nurse" data-act="showNurse" aria-label="${esc(L('showNurseBtn'))}">${left==null?'':`<span class="easy-num">${esc(left)}</span>`}</button>`;
+  }
+  h+=`<button class="easy-hit ico i-warn easy-help" data-act="goWarnings" aria-label="${esc(L('warningSignsBtn'))}"></button>`;
+  el.innerHTML=h;
+}
+function easyTap(key, e){
+  const taken=e&&e.s==='taken', missed=e&&e.s==='missed';
+  return `<button class="easy-hit ico i-check${taken?' on':''}" data-act="take" data-key="${esc(key)}" aria-label="${esc(L('t-warfarinTaken'))}"></button>`+
+    `<button class="easy-hit ico i-close${missed?' on':''}" data-act="miss" data-key="${esc(key)}" aria-label="${esc(L('t-warfarinMissed'))}"></button>`;
 }
 // The app keeps its text at 100% (MainActivity.java), so on the very first
 // launch a phone set to large system text (1.15 or more) starts with the
@@ -3055,7 +3294,10 @@ function updateNotifPermUI(){
 }
 
 // ---- Panels, tabs, toast ----
-const PANELS=['notifPanel','settingsPanel','helpPanel','idPanel','nursePanel','previewPanel','pulsePanel','welcomePanel','secretPanel'];
+const PANELS=['notifPanel','settingsPanel','helpPanel','idPanel','nursePanel','previewPanel','qrPanel','benchPanel','pulsePanel','welcomePanel','secretPanel','whatsNewPanel'];
+// Every panel starts closed. The markup says hidden too. Doing it here
+// means a later lookup cannot treat a panel that was never opened as open.
+PANELS.forEach(id=>{ const n=$(id); if(n) n.hidden=true; });
 const PANEL_SCROLL_MS=60;   // let the panel draw before scrolling inside it
 function openPanel(id, scrollToId){
   const p=$(id);
@@ -3205,6 +3447,7 @@ function renderAll(){
   renderFlags(); renderSymptoms(); renderMood(); renderNotes();
   renderSummaryTab();
   renderActiveAlerts();
+  renderEasy();
   renderDemoBanner();
   renderTour();
   updateNotifDot();
@@ -3255,6 +3498,7 @@ const ACT={
   flag:d=>logFlag(d.code),
   closeHelp:()=>closePanel('helpPanel'),
   openId:()=>openMedicalId(),
+  goWarnings:()=>goWarningSigns(),
   idPdf:()=>saveIdPdf(),
   sym:d=>toggleSymptom(d.id),
   delCustomSym:d=>removeCustomSymptom(d.id),
@@ -3267,6 +3511,9 @@ const ACT={
   sumRange:d=>{ sumRange=d.v; renderVisit(); },
   pdfDoctor:()=>saveDoctorPdf(),
   previewSummary:()=>previewSummary(),
+  openQr:()=>openQr(),
+  qrPrev:()=>{ qrIndex--; renderQr(); },
+  qrNext:()=>{ qrIndex++; renderQr(); },
   shareFamily:()=>shareFamily(),
   profSwitch:d=>switchProfile(d.id),
   profDel:d=>deleteProfile(d.id),
@@ -3275,6 +3522,11 @@ const ACT={
   exportIcs:()=>exportIcs(),
   testNotif:()=>testNotification(),
   enableNotif:()=>requestNotificationPermission(),
+  alarmPerm:()=>requestNativeAlarms(),
+  alarmTest:()=>testNativeAlarm(),
+  benchAdd:()=>addBenchPair(),
+  benchDel:d=>removeBench(+d.i),
+  benchClear:()=>clearBench(),
   backupNow:()=>backupNow(),
   backupLater:()=>{ G.backupSnooze=addDays(todayKey(),7); saveGlobal(); renderActiveAlerts(); }
 };
@@ -3539,10 +3791,45 @@ function previewSummary(){
   $('previewBody').innerHTML=`<div class="preview" lang="en">${html}</div>`;
   openPanel('previewPanel');
 }
+// The clinic QR is the English visit summary the page already builds.
+// Several symbols when the text is long. Not a web link, and not a dose.
+let qrIndex=0;
+function visitQrText(){
+  const rg=sumRangeDates();
+  return withLang('en', ()=>blocksToText(summaryBlocks('doctor', rg.from, rg.to)));
+}
+function visitQrPieces(){ return CC.qr.pieces(visitQrText()); }
+function qrSvg(modules){
+  const n=modules.length, q=4, s=n+q*2;
+  let d='';
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(modules[r][c]) d+='M'+(c+q)+' '+(r+q)+'h1v1h-1z';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+s+' '+s+'" width="100%" role="img" aria-hidden="true"><rect width="'+s+'" height="'+s+'" fill="#ffffff"/><path fill="#111111" d="'+d+'"/></svg>';
+}
+function renderQr(){
+  const parts=visitQrPieces();
+  if(qrIndex<0) qrIndex=0;
+  if(qrIndex>=parts.length) qrIndex=parts.length-1;
+  const part=parts[qrIndex];
+  const code=CC.qr.encode(part);
+  const shown=part.replace(/^CC \d+\/\d+\n/, '');
+  const nav=parts.length<2?'':`<p class="stat-line">${esc(L('qrPart',{n:qrIndex+1,total:parts.length}))}</p>
+    <div class="btn-col">
+      <button class="btn btn-ghost" data-act="qrPrev"${qrIndex===0?' disabled':''}>${esc(L('qrPrev'))}</button>
+      <button class="btn btn-ghost" data-act="qrNext"${qrIndex===parts.length-1?' disabled':''}>${esc(L('qrNext'))}</button>
+    </div>`;
+  $('qrBody').innerHTML=`<p class="hint-line">${esc(L('qrIntro'))}</p><div class="qr-symbol">${qrSvg(code.modules)}</div>${nav}<p class="qr-words">${esc(shown)}</p>`;
+}
+function openQr(){ qrIndex=0; renderQr(); openPanel('qrPanel'); }
 async function shareFamily(){
   const rg=sumRangeDates();
   const text=blocksToText(summaryBlocks('family', rg.from, rg.to));
   try{
+    // On Android the words go to the share sheet. Nothing is uploaded.
+    // Closing the sheet does not count as sent.
+    if(window.Platform && Platform.files && typeof Platform.files.text==='function'){
+      const res=await Platform.files.text(L('familyTitle'), text);
+      if(res==='shared' || res==='cancelled') return;
+    }
     if(navigator.share){ await navigator.share({title:L('familyTitle'), text}); return; }
     await navigator.clipboard.writeText(text);
     showToast(L('shareCopied'));
@@ -3678,6 +3965,14 @@ function downloadBlob(blob, filename){
 // Hand a file to the phone's share sheet when it can take one (Telegram,
 // Files, Calendar…), otherwise download it.
 async function shareOrDownload(blob, filename, title){
+  // Inside the Android app a blob address does not save a file. Write it
+  // to the cache and open the share sheet instead. A browser keeps the
+  // download it already had.
+  if(window.Platform && Platform.files && Platform.files.inApp()){
+    expectAway();
+    const res=await Platform.files.share(blob, filename, title);
+    if(res==='shared' || res==='cancelled') return res;
+  }
   try{
     const file=new File([blob], filename, {type:blob.type});
     if(navigator.canShare && navigator.canShare({files:[file]})){
@@ -3697,7 +3992,8 @@ async function saveDoctorPdf(){
     showToast(L('pdfBuilding'));
     await fontsReady();
     const blob=canvasesToPdf(renderBlocksToPages(doctorBlocks()));
-    downloadBlob(blob, 'cardiac-summary-'+fileStamp()+'.pdf');
+    const res=await shareOrDownload(blob, 'cardiac-summary-'+fileStamp()+'.pdf', L('pdfDoctorBtn'));
+    if(res==='cancelled') return;
     showToast(L('pdfSaved'));
   }catch(e){ showToast(L('pdfFailed')); }
 }
@@ -3711,14 +4007,16 @@ async function saveIdPdf(){
     if(c.clinic) blocks.push({t:'pair', k:withLang('en',()=>L('clinicLabel')), v:c.clinic});
     if(c.family) blocks.push({t:'pair', k:c.familyName||withLang('en',()=>L('familyNameLabel')), v:c.family});
     if(c.ambulance) blocks.push({t:'pair', k:withLang('en',()=>L('ambulanceLabel')), v:c.ambulance});
-    downloadBlob(canvasesToPdf(renderBlocksToPages(blocks)), 'medical-id-'+fileStamp()+'.pdf');
+    const res=await shareOrDownload(canvasesToPdf(renderBlocksToPages(blocks)), 'medical-id-'+fileStamp()+'.pdf', L('medIdBtn'));
+    if(res==='cancelled') return;
     showToast(L('pdfSaved'));
   }catch(e){ showToast(L('pdfFailed')); }
 }
 
 // ---- CSV: one row per day, for anyone who wants the numbers ----
 function csvCell(v){ const s=String(v==null?'':v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }
-function exportCsv(){
+async function exportCsv(){
+  let blob=null;
   withLang('en', ()=>{
     const rows=[['date','doses_planned','taken','missed','not_recorded','warfarin_mg','warfarin','inr','weight_kg','symptoms','readings','warning_signs','fasting']];
     const keys=new Set([...Object.keys(S.dayPlan), ...Object.keys(S.doseLog), ...Object.keys(S.weightLog), ...Object.keys(S.vitals),
@@ -3737,10 +4035,10 @@ function exportCsv(){
         S.redFlags.filter(f=>f.date===k).map(f=>L('flag_'+f.code)).join('; '),
         fastingIn(S,k,k).map(p=>p.type).join(' ')]);
     });
-    const blob=new Blob([rows.map(r=>r.map(csvCell).join(',')).join('\n')], {type:'text/csv;charset=utf-8;'});
-    downloadBlob(blob, 'cardiac-companion-'+fileStamp()+'.csv');
+    blob=new Blob([rows.map(r=>r.map(csvCell).join(',')).join('\n')], {type:'text/csv;charset=utf-8;'});
   });
-  showToast(L('csvExported'));
+  const res=await shareOrDownload(blob, 'cardiac-companion-'+fileStamp()+'.csv', L('t-exportCsv'));
+  if(res!=='cancelled') showToast(L('csvExported'));
 }
 
 // ---- Calendar reminders (.ics) ----
@@ -4148,6 +4446,68 @@ function checkReminders(){
   });
 }
 
+// Alarms that ring when the app is closed. The browser cannot do this, so
+// outside Android this does nothing and the calendar file stays.
+// The words never include a dose. The sample record is skipped.
+function alarmAtMillis(day, time){
+  const d=parseDateKey(day), m=toMin(time);
+  if(!d || m==null || isNaN(d.getTime())) return null;
+  d.setHours(Math.floor(m/60), m%60, 0, 0);
+  return d.getTime();
+}
+function nativeAlarmNotes(){
+  if(!profiles || !alarmPlan) return [];
+  const many=profiles.list.length>1;
+  const notes=[], used=new Set();
+  profiles.list.forEach(p=>{
+    if(profileIsDemo(p)) return;
+    const st=p.id===profiles.active?S:readState(p.id);
+    if(!st || st.demo) return;
+    const who=many?(p.name||L('unnamed')):'';
+    alarmPlan(st,{today:todayKey(), nowMin:nowMin(), days:7, warfarinName:L('warfarinName')}).forEach(it=>{
+      let title=it.kind==='inj'?L('alarmInjTitle'):L('remTitle',{time:it.time});
+      let body=it.kind==='inj'
+        ? L(it.overdue?'alarmInjLate':'alarmInjBody')
+        : ((st.settings&&st.settings.calNames)?it.names.filter(Boolean).join(', '):L('remBody',{n:it.n}));
+      if(who) title=title+' - '+who;
+      const at=alarmAtMillis(it.day, it.time);
+      if(at==null || at<=Date.now()) return;
+      let nid=alarmId(p.id+'|'+it.kind+'|'+it.at);
+      while(used.has(nid)) nid=(nid%900000)+1001;
+      used.add(nid);
+      notes.push({id:nid, title, body, at, channel:it.kind==='inj'?'upcoming':'meds'});
+    });
+  });
+  return notes;
+}
+let lastAlarmKey='';
+function syncNativeAlarms(){
+  try{
+    if(!window.Platform || !Platform.notify || !Platform.notify.inApp()) return;
+    const notes=nativeAlarmNotes();
+    const key=JSON.stringify(notes);
+    if(key===lastAlarmKey) return;
+    lastAlarmKey=key;
+    Platform.notify.replace(notes);
+  }catch(e){}
+}
+function requestNativeAlarms(){
+  if(!window.Platform || !Platform.notify || !Platform.notify.inApp()){ requestNotificationPermission(); return; }
+  Platform.notify.request().then(function(){
+    lastAlarmKey='';
+    syncNativeAlarms();
+    showToast(L('notifEnabledToast'));
+  });
+}
+function testNativeAlarm(){
+  if(!window.Platform || !Platform.notify || !Platform.notify.inApp()){ testNotification(); return; }
+  Platform.notify.ping({
+    id:7, title:L('alarmTestTitle'), body:L('alarmTestBody'),
+    at:Date.now()+60000, channel:'meds'
+  });
+  showToast(L('alarmTestSet'));
+}
+
 // ---- The clock ----
 let lastMinuteKey='';
 function tick(){
@@ -4177,6 +4537,7 @@ function init(){
   try{ theme=localStorage.getItem(THEME_KEY)||(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); }catch(e){}
   applyTheme(theme);
   document.documentElement.classList.toggle('big-text', !!G.bigText);
+  applyEasyMode();
 
   let lang='en';
   try{ lang=localStorage.getItem(LANG_KEY)||'en'; }catch(e){}
@@ -4197,7 +4558,7 @@ function init(){
   window.addEventListener('pageshow', ()=>tick());
   window.addEventListener('resize', drawWeightChart);
   Platform.app.onBack(handleBack);
-  setTimeout(checkReminders, FIRST_REMINDER_CHECK_MS);
+  setTimeout(function(){ checkReminders(); syncNativeAlarms(); }, FIRST_REMINDER_CHECK_MS);
 }
 document.addEventListener('DOMContentLoaded', init);
 

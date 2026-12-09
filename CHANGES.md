@@ -1,10 +1,114 @@
+# Cardiac Companion 5.0
+
+Added on top of 4.0. Dose logic, warning-sign wording and the other medical
+rules are unchanged. The app still never works out a dose. New Amharic and
+Afaan Oromo lines are drafts and are listed under "Version 5 strings" in
+`docs/NEEDS-CLINICAL-REVIEW.md`. They are not verified.
+
+The 4.0 note further down said saving and sharing files inside the Android
+app still waited for Phase 5. That wait is finished in 5.0: a PDF, a backup
+and a CSV open the phone's share sheet. Closing the sheet does not count as
+saved. A browser still downloads the file.
+
+## What is new, and the sample reload
+- Settings opens a short page of what version 5 adds.
+- One tap reloads the made-up sample record. A real record on the phone is
+  not rewritten.
+- Tests: `tests/page/v5-proof.test.js`.
+
+## Closed-app reminders (December 2026)
+- On Android, the app schedules the next week of medicine and warfarin
+  times, and the penicillin morning, through `@capacitor/local-notifications`.
+  They ring when the app is closed. A reminder never includes a dose.
+  Medicine names appear only if the person already chose names for the
+  calendar file. The made-up sample record is not scheduled.
+- Settings has "Allow reminders" and "Send a test reminder in 1 minute",
+  in English, Amharic and Afaan Oromo. The Amharic and Afaan Oromo lines
+  are drafts and still need a native speaker.
+- The calendar file stays, for people who also want the phone's own
+  calendar to ring.
+- The plugin, not the app's own manifest, asks for `POST_NOTIFICATIONS`,
+  `SCHEDULE_EXACT_ALARM` (not `USE_EXACT_ALARM`), `RECEIVE_BOOT_COMPLETED`
+  and `WAKE_LOCK`. `INTERNET` stays removed. `CAMERA` is still the only
+  permission in the app's own manifest. Sharing a file adds no permission.
+- Tests: `tests/core/alarms.test.js`, `tests/page/alarms.test.js`, and the
+  permission check in `tests/android.test.js`.
+
+## Visit summary as QR codes
+- The existing English doctor summary can be shown as QR codes. A clinic
+  phone scans the plain text with no internet. The payload is not a web
+  address. A long summary is split into pieces labelled `CC i/n`.
+- Encoder and decoder: `www/js/core/qr.js` (byte mode, error correction M,
+  versions 1 to 20). No new package is loaded when the app runs.
+- Tests: `tests/core/qr.test.js`, `tests/page/qr.test.js`.
+
+## On-phone models (under 25 KB together, no network)
+- **Camera pulse quality.** `www/pulse-quality.js` uses weights in
+  `www/pulse-quality-weights.js`, trained by `tools/train-but-ppg.js` on
+  the Brno University of Technology Smartphone PPG Database (BUT PPG),
+  version 2.0.0 (Nemcova, Smisek, Vargova, Marsanova, Vitek, Smital,
+  Filipenska, Sikorova and Galik, 2024, doi:10.13026/tn53-8153). Made-up
+  camera windows are mixed in, because a model trained only on BUT PPG hid
+  some clean phone readings. A poor signal still shows no number. A dark
+  finger or an open lens is refused before the model. An uneven rhythm
+  still uses the fixed rules. It is still not a medical device. Notes:
+  `docs/pulse-quality-model.md`.
+- **Missed marks and low supply.** `www/js/core/risk.js` with
+  `www/js/risk-weights.js`, trained only on made-up logs by
+  `tools/train-risk.js`. It may add a gentle reminder when the person's own
+  last 14 days show unmarked doses, or a supply they entered that may run
+  low. It says nothing until at least four marks are recorded. It never
+  suggests a dose and never shows a milligram number. The older missed-dose
+  and low-supply alerts stay.
+- Tests: `tests/pulse-quality.test.js`, `tests/core/risk.test.js`,
+  `tests/page/risk.test.js`. The weight-file size check is in the risk test.
+
+## Camera and oximeter check
+- Settings, "Compare camera pulse with an oximeter". Type whole numbers
+  from 20 to 250 for up to 20 people. From 15 pairs the card shows the
+  mean difference and a simple agreement band (the mean, plus or minus
+  1.96 standard deviations). The card says this is not a clinical study.
+- Stored under `cc-bench`, not inside a person's record, and not in the
+  backup. Clearing all data removes it.
+- Tests: `tests/core/bench.test.js`, `tests/page/bench.test.js`.
+
+## Picture mode
+- Off until Settings turns it on. Today shows big picture buttons: taken,
+  missed, show the nurse, warning signs. The warfarin number is the saved
+  dose, not a calculation. Medicine rows show the name, not the strength.
+  A screen reader still hears the words.
+- Tests: `tests/page/easy.test.js`.
+
+## Time in range on the Ethiopian calendar
+- The warfarin setup still shows the same time-in-range percent. Under it,
+  a bar of that same percent is labelled with the Ethiopian months of the
+  same 180-day window. The sentence says it is not a new result. No dose
+  is suggested. The time-in-range calculation itself was not changed.
+- Tests: `tests/page/inr-calendar.test.js`.
+
+## Saving files on Android
+- `@capacitor/filesystem` and `@capacitor/share` add no permissions. The
+  app writes the file to its cache and opens the share sheet.
+  `www/js/platform/files.js` is the only place that talks to those plugins.
+  A PDF, a backup and a CSV use it. The family update uses the same
+  sheet, as plain text. If the person closes the sheet, that is not
+  treated as saved or sent. In a browser the old download path is
+  unchanged, and the family update is still copied.
+- Tests: `tests/page/files.test.js`, `tests/page/family.test.js`.
+
+## Version labels
+- 5.0.0 in `package.json` and `package-lock.json`. Android `versionName`
+  `5.0` and `versionCode` 2. The page header comment says 5.0.
+
 # Cardiac Companion 4.0 (Android, in progress)
 
 Phase 2 of the 4.0 work order: the app now runs as an Android app
 built with Capacitor 8. The web files moved into `www/`; `tools/pulse-lab.html`
 is the developer tool for the camera study and is not shipped. Records and
-health wording are unchanged. **Not for patients yet:** reminders still fire
-only while the app is open (Phase 4), and exports wait for Phase 5.
+health wording are unchanged. Saving and sharing files inside the Android
+app waited for Phase 5 when this note was written (finished in 5.0, above).
+On the website, reminders ring only while the page is open, plus the
+calendar file. Closed-app reminders on Android are the 5.0 section above.
 
 The website (cardiac-companion.vercel.app) is built from these pages.
 Amin turned Vercel deploys on for the competition demo on 13 October 2026,

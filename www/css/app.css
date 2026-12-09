@@ -1209,6 +1209,9 @@ a.btn{text-decoration:none;}
 .id-name + .id-line{border-top:none;}
 .id-line .tr{display:block; margin-top:var(--sp-xxs); font-size:var(--fs-sm); font-weight:400; color:var(--ink-3);}
 .preview{background:var(--paper); color:var(--paper-ink); border:1px solid var(--line); border-radius:var(--r); padding:var(--sp-xl) var(--sp-lg); font-size:var(--fs-md); line-height:1.5;}
+.qr-symbol{background:#ffffff; border:1px solid var(--line); border-radius:var(--r); padding:var(--sp-sm); margin-bottom:var(--sp-md);}
+.qr-symbol svg{display:block; width:100%; height:auto;}
+.qr-words{white-space:pre-wrap; font-size:var(--fs-sm); line-height:1.45; color:var(--ink-2); margin-top:var(--sp-md);}
 .preview .p-title{font-size:var(--fs-xl); font-weight:700; line-height:1.25;}
 .preview .p-sub{color:var(--paper-ink-2); margin-top:var(--sp-xs);}
 .preview .p-head{font-size:var(--fs-md); font-weight:700; margin-top:var(--sp-lg); padding-bottom:var(--sp-xs); border-bottom:1px solid var(--paper-line);}
@@ -1260,3 +1263,31 @@ a.btn{text-decoration:none;}
 .block{display:block;}
 .mt-sm{margin-top:var(--sp-sm);}
 .mt-md{margin-top:var(--sp-md);}
+
+/* Picture mode: big taps, little writing. The words stay in aria-label. */
+.easy-today{display:flex; flex-direction:column; gap:var(--sp-md);}
+.easy-row{
+  display:flex; align-items:center; gap:var(--sp-sm);
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r);
+  padding:var(--sp-sm);
+}
+.easy-name{flex:1; min-width:0; font-size:var(--fs-xl); font-weight:700; color:var(--ink-1);}
+.easy-num{flex:1; font-size:var(--fs-hero); font-weight:700; color:var(--ink-1); font-variant-numeric:tabular-nums;}
+.easy-hit{
+  display:flex; align-items:center; justify-content:center;
+  min-width:var(--ctl); min-height:var(--ctl);
+  background:var(--surface); color:var(--ink-1);
+  border:1px solid var(--line-strong); border-radius:var(--r);
+}
+.easy-hit.ico::before{width:var(--sp-2xl); height:var(--sp-2xl);}
+.easy-hit.on{background:var(--accent-soft); color:var(--accent-ink); border-color:var(--accent-line);}
+.easy-help{width:100%; background:var(--danger-soft); color:var(--danger-ink); border-color:var(--danger-line);}
+.easy-mode .nav-item span, .easy-mode .tab-head h2{
+  position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);
+}
+
+/* The same time-in-range percent, drawn once, with Ethiopian months. */
+.ttr-chart{margin-top:var(--sp-md);}
+.ttr-bar{height:var(--sp-md); background:var(--surface-3); border-radius:0;}
+.ttr-fill{height:100%; background:var(--accent); border-radius:0;}
+.ttr-months{margin-top:var(--sp-sm); font-size:var(--fs-xs); color:var(--ink-3); line-height:1.4;}

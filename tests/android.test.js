@@ -87,8 +87,17 @@ for (const part of ['cloud-backup', 'device-transfer']) {
 }
 check('INTERNET removed, including from libraries', perms.some(p => named(p, 'INTERNET') && /tools:node="remove"/.test(p)));
 const asked = perms.filter(p => !/tools:node="remove"/.test(p));
-check('CAMERA is the only permission asked for (camera pulse, DECISIONS.md)',
+check('CAMERA is the only permission asked for in this file (camera pulse, DECISIONS.md)',
   asked.length === 1 && named(asked[0], 'CAMERA'), asked.join(' | '));
+// Version 5: reminders that ring when the app is closed come from
+// @capacitor/local-notifications. That plugin, not this file, asks for
+// POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM, RECEIVE_BOOT_COMPLETED and
+// WAKE_LOCK. It must not ask for internet, and not for USE_EXACT_ALARM.
+const pluginManifest = read('node_modules/@capacitor/local-notifications/android/src/main/AndroidManifest.xml');
+check('local notifications are wired, and do not add INTERNET or USE_EXACT_ALARM',
+  /capacitor-local-notifications/.test(read('android/app/capacitor.build.gradle')) &&
+  /POST_NOTIFICATIONS/.test(pluginManifest) && /SCHEDULE_EXACT_ALARM/.test(pluginManifest) &&
+  !/INTERNET/.test(pluginManifest) && !/USE_EXACT_ALARM/.test(pluginManifest));
 // Phones without a camera or a light must still be able to install the app.
 const features = [...manifest.matchAll(/<uses-feature\s+([^>]*)\/>/g)].map(m => m[1]);
 check('camera and flash are optional hardware',
