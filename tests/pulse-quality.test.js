@@ -91,15 +91,19 @@ section('2. Features from bad signals');
   check('without a camera clip figure, clipped samples are counted', noSat.features.saturation === 1);
 }
 
-section('3. Rules (no trained model yet)');
+section('3. Rules, and the shipped model');
 {
-  check('the shipped weights file holds no model yet', SHIPPED === null);
-  check('so the app rates with the rules', PQ.activeMethod() === 'rules');
+  check('the shipped weights are a real model', PQ.validWeights(SHIPPED));
+  check('so the app rates with the model', PQ.activeMethod() === 'model');
+  check('the weights file is small', fs.statSync(path.join(__dirname, '..', 'www', 'pulse-quality-weights.js')).size < 25000);
+  check('the weights file names the BUT PPG set', /BUT PPG/.test(fs.readFileSync(path.join(__dirname, '..', 'www', 'pulse-quality-weights.js'), 'utf8')));
   const tally = (name, opt) => SEEDS.map(s => PQ.classify(CASES[name](s), opt));
+  const rules = tally('clean', { weights: null });
+  check('with no model, 30 clean pulses are good by the rules', rules.every(c => c.good && c.method === 'rules' && c.confidence >= 60));
   const clean = tally('clean');
   check('30 clean pulses (45–159 bpm): all good', clean.every(c => c.good), clean.filter(c => !c.good).length + ' poor');
   check('…with confidence of 60 or more', clean.every(c => c.confidence >= 60), 'lowest ' + Math.min(...clean.map(c => c.confidence)));
-  check('…rated by the rules', clean.every(c => c.method === 'rules'));
+  check('…rated by the shipped model', clean.every(c => c.method === 'model'));
   for (const [name, why] of [['noise', 'noisy'], ['noisyPulse', 'noisy'], ['motion', 'motion']]) {
     const r = tally(name);
     check(`30 × ${name}: all poor`, r.every(c => !c.good), r.filter(c => c.good).length + ' good');

@@ -165,7 +165,7 @@ p.call('devTap');
 check('seventh tap: the developer section shows', p.el('devSection').hidden === false);
 check('…with a message', p.rec.toasts.includes(T('devUnlocked')));
 same('recording is off until switched on', p.call('devRecordingOn'), false);
-check('the section says which check is in use (rules, until trained)', /fixed rules/.test(p.el('devRecStatus').textContent), p.el('devRecStatus').textContent);
+check('the section says which check is in use', (PQ.activeMethod() === 'model' ? /trained model/ : /fixed rules/).test(p.el('devRecStatus').textContent), p.el('devRecStatus').textContent);
 check('…and how many recordings there are', /Recordings saved: 0/.test(p.el('devRecStatus').textContent));
 
 m = start(ppgWindow({ seed: 9 }));
@@ -209,7 +209,7 @@ let recs = p.call('pulseRecordings');
 same('saved one recording', recs.length, 1);
 same('…the app number and the oximeter number', [recs[0].appBpm, recs[0].referenceBpm, recs[0].appShown], [72, 74, true]);
 same('…the raw window: 8 s at 30 Hz, three colours', [recs[0].fs, recs[0].red.length, recs[0].green.length, recs[0].blue.length], [30, 240, 240, 240]);
-check('…the quality rating at the time', recs[0].method === 'rules' && Number.isInteger(recs[0].confidence));
+check('…the quality rating at the time', recs[0].method === PQ.activeMethod() && Number.isInteger(recs[0].confidence));
 check('…the box closes', p.el('camRec').hidden === true);
 check('…and says so', p.rec.toasts.includes(T('devRecSaved')));
 same('nobody\'s record changed', p.get('localStorage.getItem(stateKey("p1"))'), before);

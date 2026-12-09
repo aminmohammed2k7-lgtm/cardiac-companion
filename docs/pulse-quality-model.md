@@ -9,13 +9,18 @@ reading or at the end. Beside the reading the person sees a signal line,
 is good), and one hint saying what to do next (see "The hints"). It never
 changes a number; the pulse rate always comes from the engine.
 
-**Where this stands.** The rules are fixed thresholds, set by hand on
-synthetic signals only (`tests/pulse-signals.js`). They have **not** been
-trained or validated on real recordings from any phone or any person, so
-nothing here says how often a "good" reading is right. The model in
-`www/pulse-quality-weights.js` is still empty. This is a wellness estimate
-only: not a measurement of the heart, and not a medical device. Everything
-stays on the phone.
+**Where this stands.** The fixed rules are still in `www/pulse-quality.js`
+and are what the app uses for an uneven rhythm, and whenever the weights
+file is set back to null. The shipped weights were trained by
+`tools/train-but-ppg.js` on the Brno University of Technology Smartphone
+PPG Database (BUT PPG), version 2.0.0 (Nemcova, Smisek, Vargova, Marsanova,
+Vitek, Smital, Filipenska, Sikorova and Galik, 2024; doi:10.13026/tn53-8153).
+Quality marks are the set's own 1 or 0, not a dose and not a diagnosis.
+A small set of labelled synthetic camera windows is mixed in, because a
+model trained only on BUT PPG hid some clean phone readings. That mix is
+described in the weights file. This is still a wellness estimate: not a
+measurement of the heart, and not a medical device. Everything stays on
+the phone. There are still no oximeter-paired recordings from Amin's phones.
 
 Once a model has been trained from recordings next to a pulse oximeter, it
 uses that instead. That needs 40 or more oximeter-paired recordings, at least
@@ -26,8 +31,9 @@ uses that instead. That needs 40 or more oximeter-paired recordings, at least
 | File | What it is |
 |---|---|
 | `www/pulse-quality.js` | Features, the fixed rules, the hints, the model, the recording CSV |
-| `www/pulse-quality-weights.js` | The trained weights. `null` until trained |
-| `tools/train-pulse-quality.js` | Trains the model from recording CSVs (`npm run train:pulse`) |
+| `www/pulse-quality-weights.js` | The trained weights. `null` would mean the fixed rules |
+| `tools/train-pulse-quality.js` | Trains from oximeter recording CSVs (`npm run train:pulse`) |
+| `tools/train-but-ppg.js` | Trains the shipped weights from a local copy of BUT PPG |
 | `tests/pulse-quality.test.js` | Features, rules, model and training on synthetic signals |
 | `tests/page/pulse-quality.test.js` | The camera panel and the recording mode on the page |
 | `tests/pulse-signals.js` | The synthetic signals both tests use |
