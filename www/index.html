@@ -3512,8 +3512,6 @@ const ACT={
   pdfDoctor:()=>saveDoctorPdf(),
   previewSummary:()=>previewSummary(),
   openQr:()=>openQr(),
-  qrPrev:()=>{ qrIndex--; renderQr(); },
-  qrNext:()=>{ qrIndex++; renderQr(); },
   shareFamily:()=>shareFamily(),
   profSwitch:d=>switchProfile(d.id),
   profDel:d=>deleteProfile(d.id),
@@ -3791,14 +3789,104 @@ function previewSummary(){
   $('previewBody').innerHTML=`<div class="preview" lang="en">${html}</div>`;
   openPanel('previewPanel');
 }
-// The clinic QR is the English visit summary the page already builds.
-// Several symbols when the text is long. Not a web link, and not a dose.
-let qrIndex=0;
-function visitQrText(){
-  const rg=sumRangeDates();
-  return withLang('en', ()=>blocksToText(summaryBlocks('doctor', rg.from, rg.to)));
+// One clinic code, short on purpose. A phone screen can show version 10
+// (57 modules) large enough for another phone to scan. The PDF still
+// has the full visit summary. This text is not a dose and not a web link.
+const QR_EASY_VERSION = 10;
+function qrByteLen(s){
+  return new TextEncoder().encode(String(s)).length;
 }
-function visitQrPieces(){ return CC.qr.pieces(visitQrText()); }
+function clipQr(s, n){
+  s=String(s==null?'':s).replace(/\s+/g,' ').trim();
+  if(s.length<=n) return s;
+  return s.slice(0, Math.max(0, n-3))+'...';
+}
+function clipQrBytes(s, n){
+  let out='';
+  for(const ch of String(s)){
+    if(qrByteLen(out+ch)>n) break;
+    out+=ch;
+  }
+  return out;
+}
+function visitQrText(){
+  const limit=CC.qr.maxBytes(QR_EASY_VERSION);
+  const name=clipQr(personName()||'No name', 60);
+  const head=[name];
+  const inrs=sortedInr(S);
+  const latest=inrs.length?inrs[inrs.length-1]:null;
+  if(latest) head.push('INR '+fmtInr(latest.value)+' on '+latest.date);
+  else head.push('INR none');
+  const W=S.warfarin;
+  if(W && W.enabled && W.target && W.target.lo!=null && W.target.hi!=null){
+    head.push('Target '+fmtInr(W.target.lo)+'-'+fmtInr(W.target.hi));
+  }
+  const meds=S.meds.filter(m=>!m.removed).map(m=>clipQr([m.name, m.dose].filter(Boolean).join(' '), 72)).filter(Boolean);
+  let warf='';
+  if(W && W.enabled){
+    const bits=(W.doses||[]).map(d=>d==null||d===''?null:fmtNum(d)).filter(v=>v!=null);
+    warf=bits.length?'Warfarin Sun-Sat mg: '+bits.join(', '):'Warfarin';
+  }
+  let pen='';
+  if(S.injection && S.injection.enabled && S.injection.interval){
+    pen='Penicillin every '+S.injection.interval+' days';
+  }
+  const reads=[];
+  Object.keys(S.vitals||{}).sort().forEach(day=>{
+    (S.vitals[day]||[]).forEach(x=>{
+      const label={pulse:'Pulse', bp:'BP', spo2:'Oxygen', temp:'Temp'}[x.k]||clipQr(x.k||'Reading', 16);
+      let v=String(x.v==null?'':x.v);
+      if(x.k==='spo2' && v && v.indexOf('%')<0) v+='%';
+      const d=parseDateKey(day);
+      const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+      const when=d.getDate()+' '+mon+(d.getFullYear()===parseDateKey(todayKey()).getFullYear()?'':' '+d.getFullYear());
+      reads.push(clipQr(when+' '+label+' '+v, 40));
+    });
+  });
+  function pack(medList, warfLine, penLine, readList, extra){
+    const lines=head.slice();
+    lines.push('Medicines');
+    if(!medList.length && !warfLine && !penLine) lines.push('none');
+    medList.forEach(m=>lines.push(m));
+    if(warfLine) lines.push(warfLine);
+    if(penLine) lines.push(penLine);
+    if(extra) lines.push(extra);
+    lines.push('Readings');
+    if(!readList.length) lines.push('none');
+    else readList.forEach(r=>lines.push(r));
+    return lines.join('\n');
+  }
+  const fits=s=>qrByteLen(s)<=limit;
+  let medUse=meds.slice();
+  let warfUse=warf;
+  let penUse=pen;
+  let readUse=reads.slice(-3).reverse();
+  let extra='';
+  let text=pack(medUse, warfUse, penUse, readUse, extra);
+  while(!fits(text) && readUse.length){
+    readUse.pop();
+    text=pack(medUse, warfUse, penUse, readUse, extra);
+  }
+  if(!fits(text) && penUse){ penUse=''; text=pack(medUse, warfUse, penUse, readUse, extra); }
+  if(!fits(text) && warfUse){ warfUse='Warfarin'; text=pack(medUse, warfUse, penUse, readUse, extra); }
+  while(!fits(text) && medUse.length){
+    medUse.pop();
+    const dropped=meds.length-medUse.length;
+    extra=dropped?'plus '+dropped+' more':'';
+    text=pack(medUse, warfUse, penUse, readUse, extra);
+    if(!fits(text)){
+      const bare=pack(medUse, warfUse, penUse, readUse, '');
+      if(fits(bare)){ extra=''; text=bare; }
+    }
+  }
+  if(!fits(text)){
+    extra=''; warfUse='';
+    text=pack(medUse, warfUse, penUse, readUse, extra);
+  }
+  if(!fits(text)) text=clipQrBytes(head.join('\n'), limit);
+  return text;
+}
+function visitQrPieces(){ return [visitQrText()]; }
 function qrSvg(modules){
   const n=modules.length, q=4, s=n+q*2;
   let d='';
@@ -3806,20 +3894,12 @@ function qrSvg(modules){
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+s+' '+s+'" width="100%" role="img" aria-hidden="true"><rect width="'+s+'" height="'+s+'" fill="#ffffff"/><path fill="#111111" d="'+d+'"/></svg>';
 }
 function renderQr(){
-  const parts=visitQrPieces();
-  if(qrIndex<0) qrIndex=0;
-  if(qrIndex>=parts.length) qrIndex=parts.length-1;
-  const part=parts[qrIndex];
-  const code=CC.qr.encode(part);
-  const shown=part.replace(/^CC \d+\/\d+\n/, '');
-  const nav=parts.length<2?'':`<p class="stat-line">${esc(L('qrPart',{n:qrIndex+1,total:parts.length}))}</p>
-    <div class="btn-col">
-      <button class="btn btn-ghost" data-act="qrPrev"${qrIndex===0?' disabled':''}>${esc(L('qrPrev'))}</button>
-      <button class="btn btn-ghost" data-act="qrNext"${qrIndex===parts.length-1?' disabled':''}>${esc(L('qrNext'))}</button>
-    </div>`;
-  $('qrBody').innerHTML=`<p class="hint-line">${esc(L('qrIntro'))}</p><div class="qr-symbol">${qrSvg(code.modules)}</div>${nav}<p class="qr-words">${esc(shown)}</p>`;
+  const text=visitQrText();
+  const code=CC.qr.encode(text);
+  const symbol=code?'<div class="qr-symbol">'+qrSvg(code.modules)+'</div>':'';
+  $('qrBody').innerHTML=`<p class="hint-line">${esc(L('qrIntro'))}</p>${symbol}<p class="qr-words">${esc(text)}</p>`;
 }
-function openQr(){ qrIndex=0; renderQr(); openPanel('qrPanel'); }
+function openQr(){ renderQr(); openPanel('qrPanel'); }
 async function shareFamily(){
   const rg=sumRangeDates();
   const text=blocksToText(summaryBlocks('family', rg.from, rg.to));
