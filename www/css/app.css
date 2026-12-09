@@ -1209,6 +1209,9 @@ a.btn{text-decoration:none;}
 .id-name + .id-line{border-top:none;}
 .id-line .tr{display:block; margin-top:var(--sp-xxs); font-size:var(--fs-sm); font-weight:400; color:var(--ink-3);}
 .preview{background:var(--paper); color:var(--paper-ink); border:1px solid var(--line); border-radius:var(--r); padding:var(--sp-xl) var(--sp-lg); font-size:var(--fs-md); line-height:1.5;}
+.qr-symbol{background:#ffffff; border:1px solid var(--line); border-radius:var(--r); padding:var(--sp-sm); margin-bottom:var(--sp-md);}
+.qr-symbol svg{display:block; width:100%; height:auto;}
+.qr-words{white-space:pre-wrap; font-size:var(--fs-sm); line-height:1.45; color:var(--ink-2); margin-top:var(--sp-md);}
 .preview .p-title{font-size:var(--fs-xl); font-weight:700; line-height:1.25;}
 .preview .p-sub{color:var(--paper-ink-2); margin-top:var(--sp-xs);}
 .preview .p-head{font-size:var(--fs-md); font-weight:700; margin-top:var(--sp-lg); padding-bottom:var(--sp-xs); border-bottom:1px solid var(--paper-line);}

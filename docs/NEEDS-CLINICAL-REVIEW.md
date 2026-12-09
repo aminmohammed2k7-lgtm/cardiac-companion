@@ -435,6 +435,8 @@ The first keys are `whatsNewTitle`, `whatsNewOpen`, `whatsNewIntro`,
 `whatsNew1`, `whatsNew2`, `demoResetBtn` and `demoResetToast`. Closed-app
 reminder keys added next are `whatsNew3`, `remAndroid`, `remAndroidHint`,
 `alarmPermBtn`, `alarmTestBtn`, `alarmTestTitle`, `alarmTestBody`,
-`alarmTestSet`, `alarmInjTitle`, `alarmInjBody` and `alarmInjLate`. Later
-version 5 keys are added in the same place and need the same check.
+`alarmTestSet`, `alarmInjTitle`, `alarmInjBody` and `alarmInjLate`. The visit
+summary QR keys are `whatsNew4`, `qrBtn`, `qrTitle`, `qrIntro`, `qrPart`,
+`qrNext` and `qrPrev`. Later version 5 keys are added in the same place
+and need the same check.
 

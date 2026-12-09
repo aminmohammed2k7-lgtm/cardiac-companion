@@ -712,7 +712,14 @@ T2.en={
   alarmTestSet:"A test reminder will ring in 1 minute.",
   alarmInjTitle:"Penicillin injection",
   alarmInjBody:"The injection date you entered is here. Open the app to show the nurse the order.",
-  alarmInjLate:"The injection date you entered has passed. Open the app and show the nurse the order."
+  alarmInjLate:"The injection date you entered has passed. Open the app and show the nurse the order.",
+  whatsNew4:"The visit summary can be shown as QR codes. A clinic phone scans them with no internet. The words are the same summary, not a new dose.",
+  qrBtn:"Clinic QR",
+  qrTitle:"Visit summary as QR",
+  qrIntro:"This is the same visit summary already on this page. A clinic phone can scan it with no internet. It is not a web link, and it does not work out a dose.",
+  qrPart:"Code {n} of {total}",
+  qrNext:"Next code",
+  qrPrev:"Previous code"
 };
 
 
@@ -1025,7 +1032,14 @@ T2.am={
   alarmTestSet:"የሙከራ ማሳወቂያ ከ1 ደቂቃ በኋላ ይጮሃል።",
   alarmInjTitle:"የፔኒሲሊን መርፌ",
   alarmInjBody:"ያስገቡት የመርፌ ቀን ደርሷል። ትዕዛዙን ለነርሷ ለማሳየት መተግበሪያውን ይክፈቱ።",
-  alarmInjLate:"ያስገቡት የመርፌ ቀን አልፏል። መተግበሪያውን ከፍተው ትዕዛዙን ለነርሷ ያሳዩ።"
+  alarmInjLate:"ያስገቡት የመርፌ ቀን አልፏል። መተግበሪያውን ከፍተው ትዕዛዙን ለነርሷ ያሳዩ።",
+  whatsNew4:"የጉብኝት ማጠቃለያውን እንደ QR ኮድ ማሳየት ይቻላል። የክሊኒክ ስልክ ያለ ኢንተርኔት ይቃኘዋል። ቃላቱ ያው ማጠቃለያ ናቸው፣ አዲስ መጠን አይደሉም።",
+  qrBtn:"የክሊኒክ QR",
+  qrTitle:"የጉብኝት ማጠቃለያ በQR",
+  qrIntro:"ይህ በዚህ ገጽ ላይ ያለው የጉብኝት ማጠቃለያ ነው። የክሊኒክ ስልክ ያለ ኢንተርኔት ሊቃኘው ይችላል። የድር አድራሻ አይደለም፣ መጠንም አይሰላም።",
+  qrPart:"ኮድ {n} ከ{total}",
+  qrNext:"ቀጣይ ኮድ",
+  qrPrev:"ቀዳሚ ኮድ"
 };
 
 
@@ -1338,5 +1352,12 @@ T2.or={
   alarmTestSet:"Yaadachiisni yaalii daqiiqaa 1 booda ni iyya.",
   alarmInjTitle:"Lilmoo pheenisiliinii",
   alarmInjBody:"Guyyaan lilmoo ati galchite as gaheera. Ajaja narsiitti agarsiisuuf appii bani.",
-  alarmInjLate:"Guyyaan lilmoo ati galchite darbeera. Appii banuun ajaja narsiitti agarsiisi."
+  alarmInjLate:"Guyyaan lilmoo ati galchite darbeera. Appii banuun ajaja narsiitti agarsiisi.",
+  whatsNew4:"Cuunfaa daawwannaa koodii QR ta'ee agarsiifamuu danda'a. Bilbilli kilinikaa interneetii malee isaan sakatta'a. Jechi isaa cuunfaa duraanii dha, doozii haaraa miti.",
+  qrBtn:"QR kilinikaa",
+  qrTitle:"Cuunfaa daawwannaa akka QR",
+  qrIntro:"Kun cuunfaa daawwannaa fuula kana irratti duraan jiruudha. Bilbilli kilinikaa interneetii malee isaan sakatta'uu danda'a. Teessoo weebii miti, dooziinis hin shallagu.",
+  qrPart:"Koodii {n} {total} keessaa",
+  qrNext:"Koodii itti aanu",
+  qrPrev:"Koodii dura"
 };

@@ -764,6 +764,14 @@
   <div class="panel-body" id="previewBody"></div>
 </div>
 
+<div class="panel" id="qrPanel" role="dialog" aria-modal="true" aria-labelledby="qrHeading" hidden>
+  <div class="panel-head">
+    <h2 class="panel-title" id="qrHeading" data-t="qrTitle">Visit summary as QR</h2>
+    <button class="icon-btn ico i-close" onclick="closePanel('qrPanel')" data-ta="closeLabel" aria-label="Close"></button>
+  </div>
+  <div class="panel-body" id="qrBody"></div>
+</div>
+
 <!-- Camera pulse: an estimate from the phone camera (ppg-engine.js) -->
 <div class="panel" id="pulsePanel" role="dialog" aria-modal="true" aria-labelledby="pulseTitle" hidden>
   <div class="panel-head">
@@ -876,6 +884,7 @@
 <script src="js/core/health.js"></script>
 <script src="js/core/reminders.js"></script>
 <script src="js/core/alarms.js"></script>
+<script src="js/core/qr.js"></script>
 <script src="js/core/checks.js"></script>
 <script src="js/strings.js"></script>
 <script src="js/demo.js"></script>
@@ -2605,6 +2614,7 @@ function renderVisit(){
     <div class="btn-col mt-md">
       <button class="btn btn-solid ico i-pdf" data-act="pdfDoctor">${esc(L('pdfDoctorBtn'))}</button>
       <button class="btn btn-ghost ico i-eye" data-act="previewSummary">${esc(L('showScreenBtn'))}</button>
+      <button class="btn btn-ghost" data-act="openQr">${esc(L('qrBtn'))}</button>
       <button class="btn btn-ghost ico i-share" data-act="shareFamily">${esc(L('t-shareSummary'))}</button>
     </div>`;
 }
@@ -2703,7 +2713,7 @@ function renderDemoSettings(){
 }
 // Keys for the "What is new" page. Each later addition appends a key that
 // exists in all three languages. The page only lists these.
-const WHATS_NEW_KEYS=['whatsNew1','whatsNew2','whatsNew3'];
+const WHATS_NEW_KEYS=['whatsNew1','whatsNew2','whatsNew3','whatsNew4'];
 function openWhatsNew(){
   const el=$('whatsNewBody');
   if(!el) return;
@@ -3109,7 +3119,7 @@ function updateNotifPermUI(){
 }
 
 // ---- Panels, tabs, toast ----
-const PANELS=['notifPanel','settingsPanel','helpPanel','idPanel','nursePanel','previewPanel','pulsePanel','welcomePanel','secretPanel','whatsNewPanel'];
+const PANELS=['notifPanel','settingsPanel','helpPanel','idPanel','nursePanel','previewPanel','qrPanel','pulsePanel','welcomePanel','secretPanel','whatsNewPanel'];
 // Every panel starts closed. The markup says hidden too. Doing it here
 // means a later lookup cannot treat a panel that was never opened as open.
 PANELS.forEach(id=>{ const n=$(id); if(n) n.hidden=true; });
@@ -3324,6 +3334,9 @@ const ACT={
   sumRange:d=>{ sumRange=d.v; renderVisit(); },
   pdfDoctor:()=>saveDoctorPdf(),
   previewSummary:()=>previewSummary(),
+  openQr:()=>openQr(),
+  qrPrev:()=>{ qrIndex--; renderQr(); },
+  qrNext:()=>{ qrIndex++; renderQr(); },
   shareFamily:()=>shareFamily(),
   profSwitch:d=>switchProfile(d.id),
   profDel:d=>deleteProfile(d.id),
@@ -3598,6 +3611,35 @@ function previewSummary(){
   $('previewBody').innerHTML=`<div class="preview" lang="en">${html}</div>`;
   openPanel('previewPanel');
 }
+// The clinic QR is the English visit summary the page already builds.
+// Several symbols when the text is long. Not a web link, and not a dose.
+let qrIndex=0;
+function visitQrText(){
+  const rg=sumRangeDates();
+  return withLang('en', ()=>blocksToText(summaryBlocks('doctor', rg.from, rg.to)));
+}
+function visitQrPieces(){ return CC.qr.pieces(visitQrText()); }
+function qrSvg(modules){
+  const n=modules.length, q=4, s=n+q*2;
+  let d='';
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(modules[r][c]) d+='M'+(c+q)+' '+(r+q)+'h1v1h-1z';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+s+' '+s+'" width="100%" role="img" aria-hidden="true"><rect width="'+s+'" height="'+s+'" fill="#ffffff"/><path fill="#111111" d="'+d+'"/></svg>';
+}
+function renderQr(){
+  const parts=visitQrPieces();
+  if(qrIndex<0) qrIndex=0;
+  if(qrIndex>=parts.length) qrIndex=parts.length-1;
+  const part=parts[qrIndex];
+  const code=CC.qr.encode(part);
+  const shown=part.replace(/^CC \d+\/\d+\n/, '');
+  const nav=parts.length<2?'':`<p class="stat-line">${esc(L('qrPart',{n:qrIndex+1,total:parts.length}))}</p>
+    <div class="btn-col">
+      <button class="btn btn-ghost" data-act="qrPrev"${qrIndex===0?' disabled':''}>${esc(L('qrPrev'))}</button>
+      <button class="btn btn-ghost" data-act="qrNext"${qrIndex===parts.length-1?' disabled':''}>${esc(L('qrNext'))}</button>
+    </div>`;
+  $('qrBody').innerHTML=`<p class="hint-line">${esc(L('qrIntro'))}</p><div class="qr-symbol">${qrSvg(code.modules)}</div>${nav}<p class="qr-words">${esc(shown)}</p>`;
+}
+function openQr(){ qrIndex=0; renderQr(); openPanel('qrPanel'); }
 async function shareFamily(){
   const rg=sumRangeDates();
   const text=blocksToText(summaryBlocks('family', rg.from, rg.to));
