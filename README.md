@@ -17,6 +17,26 @@ anything you type in that browser only.
 Version 5.0. The web demo is built from the same
 code, on every push to `main` (see `docs/demo-build.md`).
 
+[![Tests and debug APK](https://github.com/aminmohammed2k7-lgtm/cardiac-companion/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/aminmohammed2k7-lgtm/cardiac-companion/actions/workflows/android.yml)
+
+**Android APK:** [Version 5.0 release](https://github.com/aminmohammed2k7-lgtm/cardiac-companion/releases/tag/v5.0.0). It is an unsigned debug APK for testing.
+
+## Project timeline, AI help and data sources
+
+- Work began in September 2026. Versions 1 to 4 were built from September to
+  November 2026. Version 5.0 was built on December 9, 2026.
+- Amin designed the app and directed the work, with help from AI coding
+  assistants. Claude (Claude Code) wrote many of the commits, 66 of the 117
+  commits on `main`, and there is a `claude/pulse-quality-finish` branch.
+  Grok Build built the Version 5.0 features.
+- Amin reviewed and tested all of the code with the test suite, which has
+  114 test runs and 3233 checks passing.
+- The pulse quality model is trained on the PhysioNet Brno University of
+  Technology Smartphone PPG Database (BUT PPG) by Nemcova et al.
+  (DOI [10.13026/tn53-8153](https://doi.org/10.13026/tn53-8153), CC BY 4.0),
+  mixed with labelled made-up windows.
+- The reminder model is trained only on made-up logs.
+
 > **Not a medical device.** Cardiac Companion is a personal record and reminder
 > tool. It does not diagnose, treat or give medical advice. It never computes,
 > suggests or changes a dose: it only shows what the person entered from their

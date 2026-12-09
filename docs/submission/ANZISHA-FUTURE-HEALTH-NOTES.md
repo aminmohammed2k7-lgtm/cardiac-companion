@@ -13,5 +13,5 @@
 - Must pick one of 10 challenge statements. Only the Wellbeing area
   plausibly fits. TODO: Amin reads the statement and decides.
 - Technical doc can reuse README, `docs/pulse-quality-model.md`,
-  `docs/pulse-accuracy-check.md` and STATUS.md "Broken, missing or not proven".
+  `docs/pulse-accuracy-check.md` and "Known limits" in the main README.
 - Missing: the chosen challenge statement, team lead age check, registration.
