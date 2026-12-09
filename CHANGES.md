@@ -34,12 +34,16 @@ saved. A browser still downloads the file.
 - Tests: `tests/core/alarms.test.js`, `tests/page/alarms.test.js`, and the
   permission check in `tests/android.test.js`.
 
-## Visit summary as QR codes
-- The existing English doctor summary can be shown as QR codes. A clinic
-  phone scans the plain text with no internet. The payload is not a web
-  address. A long summary is split into pieces labelled `CC i/n`.
+## Visit summary as one QR code
+- The clinic code is a short list: the name, the latest INR and the
+  target range, the current medicines as entered, and the last few
+  readings. It is one symbol, version 10 or smaller, so a phone can scan
+  it. The payload is not a web address. A longer record drops the extra
+  lines rather than adding a second code.
+- The PDF is unchanged and still has the full visit summary.
 - Encoder and decoder: `www/js/core/qr.js` (byte mode, error correction M,
-  versions 1 to 20). No new package is loaded when the app runs.
+  versions 1 to 20). The visit code does not use the splitter. No new
+  package is loaded when the app runs.
 - Tests: `tests/core/qr.test.js`, `tests/page/qr.test.js`.
 
 ## On-phone models (under 25 KB together, no network)

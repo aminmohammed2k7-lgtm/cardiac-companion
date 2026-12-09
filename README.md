@@ -61,9 +61,11 @@ rules are unchanged. The app still never works out a dose.
   time and the penicillin date ring through the phone's own notifications.
   The text never includes a dose. In a browser, reminders still ring only
   while the page is open, and the calendar file is still there.
-- **Visit summary as QR codes.** The same English summary for the doctor,
-  shown as codes a clinic phone can scan with no internet. It is not a web
-  address and not a new dose. A long summary uses more than one code.
+- **Visit summary as one QR code.** A short list for the clinic: the
+  name, the latest INR and target range, the medicines as entered, and
+  the last few readings. One code, small enough for a phone to scan with
+  no internet. It is not a web address and not a new dose. The PDF still
+  has the full summary.
 - **Camera pulse quality model.** A small model on the phone rates the
   camera signal. It was trained on the public Brno University of Technology
   Smartphone PPG Database (BUT PPG), version 2.0.0 (Nemcova, Smisek,

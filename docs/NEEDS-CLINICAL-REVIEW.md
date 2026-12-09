@@ -437,7 +437,10 @@ reminder keys added next are `whatsNew3`, `remAndroid`, `remAndroidHint`,
 `alarmPermBtn`, `alarmTestBtn`, `alarmTestTitle`, `alarmTestBody`,
 `alarmTestSet`, `alarmInjTitle`, `alarmInjBody` and `alarmInjLate`. The visit
 summary QR keys are `whatsNew4`, `qrBtn`, `qrTitle`, `qrIntro`, `qrPart`,
-`qrNext` and `qrPrev`. The on-phone model keys are `whatsNew5`, `whatsNew6`,
+`qrNext` and `qrPrev`. `whatsNew4` and `qrIntro` now say the code is one
+short list (name, latest INR and target, medicines as entered, last few
+readings) and that the PDF keeps the full summary. Those two lines were
+rewritten in Amharic and Afaan Oromo and still need a native speaker. The on-phone model keys are `whatsNew5`, `whatsNew6`,
 `riskMissed`, `riskSupply`, `riskBoth` and `riskMark`. The camera and
 oximeter check keys are `whatsNew7`, `benchTitle`, `benchOpen`, `benchIntro`,
 `benchCam`, `benchOx`, `benchAdd`, `benchNeed`, `benchFull`, `benchCount`,
