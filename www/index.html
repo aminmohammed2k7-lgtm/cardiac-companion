@@ -119,6 +119,8 @@
         <button class="who-btn" id="whoBtn" hidden onclick="openPanel('settingsPanel','profilesSection')"></button>
       </div>
 
+      <div id="easyToday" class="easy-today" hidden></div>
+      <div id="todayDetail">
       <div class="desktop-2col">
         <div>
           <!-- WARFARIN: today's dose, the biggest number on the page -->
@@ -260,6 +262,7 @@
             </div>
           </section>
         </div>
+      </div>
       </div>
     </section>
 
@@ -585,6 +588,14 @@
         <div class="seg-control" role="group" id="textSizeSeg">
           <button onclick="setBigText(false)" data-t="textNormal">Normal</button>
           <button onclick="setBigText(true)" data-t="textLarge">Large</button>
+        </div>
+      </div>
+      <div class="settings-row stack">
+        <span class="settings-row-label" data-t="easyLabel">Picture mode</span>
+        <span class="settings-row-sub" data-t="easyHint">Big pictures and one tap, for someone who does not read. Off until you turn it on. A screen reader still hears the words.</span>
+        <div class="seg-control" role="group" id="easySeg">
+          <button type="button" onclick="setEasyMode(false)" data-t="easyOff">Off</button>
+          <button type="button" onclick="setEasyMode(true)" data-t="easyOn">On</button>
         </div>
       </div>
       <div class="settings-row stack">
@@ -982,7 +993,7 @@ let profiles=null;          // {list:[{id,name}], active}
 // pinLock is the optional PIN lock: null when off, else {salt, hash,
 // iterations} (a hash, never the PIN). pinTries counts wrong PINs, kept so
 // closing the app does not reset the wait. Neither goes into backups.
-let G={lastBackup:null, backupSnooze:null, persistAsked:false, bigText:false, pinLock:null, pinTries:{fails:0, waitUntil:0}};
+let G={lastBackup:null, backupSnooze:null, persistAsked:false, bigText:false, easyMode:false, pinLock:null, pinTries:{fails:0, waitUntil:0}};
 let pendingVital=null, pendingRhythm=null;
 let medForm=null;           // add/edit buffer for the medicine form
 let injForm=null;           // {date, reason} while recording an injection
@@ -2774,6 +2785,7 @@ function segActive(id, idx){
 function renderSettings(){
   segActive('themeSeg', document.documentElement.getAttribute('data-theme')==='dark'?1:0);
   segActive('textSizeSeg', G.bigText?1:0);
+  segActive('easySeg', G.easyMode?1:0);
   segActive('clockSeg', ['both','intl','eth'].indexOf(S.settings.clock));
   segActive('lowDaysSeg', [7,14,21].indexOf(S.settings.lowDays));
   renderProfiles(); renderAbout();
@@ -2796,7 +2808,7 @@ function renderDemoSettings(){
 }
 // Keys for the "What is new" page. Each later addition appends a key that
 // exists in all three languages. The page only lists these.
-const WHATS_NEW_KEYS=['whatsNew1','whatsNew2','whatsNew3','whatsNew4','whatsNew5','whatsNew6','whatsNew7'];
+const WHATS_NEW_KEYS=['whatsNew1','whatsNew2','whatsNew3','whatsNew4','whatsNew5','whatsNew6','whatsNew7','whatsNew8'];
 function openWhatsNew(){
   const el=$('whatsNewBody');
   if(!el) return;
@@ -2899,6 +2911,54 @@ function setBigText(on){
   document.documentElement.classList.toggle('big-text', G.bigText);
   segActive('textSizeSeg', G.bigText?1:0);
   setTimeout(drawWeightChart, 50);
+}
+function setEasyMode(on){
+  G.easyMode=!!on; saveGlobal();
+  segActive('easySeg', G.easyMode?1:0);
+  renderEasy();
+}
+function applyEasyMode(){
+  const on=!!(G && G.easyMode);
+  document.documentElement.classList.toggle('easy-mode', on);
+  const detail=$('todayDetail');
+  const box=$('easyToday');
+  if(detail) detail.hidden=on;
+  if(box) box.hidden=!on;
+}
+// Today as big pictures and one tap. The words stay on the buttons for a
+// screen reader. The dose shown is the one already saved. Nothing is calculated.
+function renderEasy(){
+  const el=$('easyToday');
+  if(!el) return;
+  applyEasyMode();
+  if(!G || !G.easyMode || !S){ el.innerHTML=''; return; }
+  const t=todayKey();
+  let h='';
+  if(S.warfarin && S.warfarin.enabled){
+    const dose=warfarinDoseOn(S,t);
+    if(dose>0){
+      const e=doseEntry(S,t,'W');
+      h+=`<div class="easy-row"><span class="easy-num">${esc(fmtNum(dose))}</span>`+
+        easyTap('W', e)+`</div>`;
+    }
+  }
+  const plan=(S.dayPlan[t]||[]).filter(k=>k!=='W');
+  plan.forEach(k=>{
+    const info=keyInfo(S,k);
+    const name=info.med?info.med.name:k;
+    h+=`<div class="easy-row"><span class="easy-name">${esc(name)}</span>`+easyTap(k, doseEntry(S,t,k))+`</div>`;
+  });
+  if(S.injection && S.injection.enabled){
+    const left=injDaysLeft(S);
+    h+=`<button class="easy-hit ico i-nurse" data-act="showNurse" aria-label="${esc(L('showNurseBtn'))}">${left==null?'':`<span class="easy-num">${esc(left)}</span>`}</button>`;
+  }
+  h+=`<button class="easy-hit ico i-warn easy-help" data-act="goWarnings" aria-label="${esc(L('warningSignsBtn'))}"></button>`;
+  el.innerHTML=h;
+}
+function easyTap(key, e){
+  const taken=e&&e.s==='taken', missed=e&&e.s==='missed';
+  return `<button class="easy-hit ico i-check${taken?' on':''}" data-act="take" data-key="${esc(key)}" aria-label="${esc(L('t-warfarinTaken'))}"></button>`+
+    `<button class="easy-hit ico i-close${missed?' on':''}" data-act="miss" data-key="${esc(key)}" aria-label="${esc(L('t-warfarinMissed'))}"></button>`;
 }
 // The app keeps its text at 100% (MainActivity.java), so on the very first
 // launch a phone set to large system text (1.15 or more) starts with the
@@ -3355,6 +3415,7 @@ function renderAll(){
   renderFlags(); renderSymptoms(); renderMood(); renderNotes();
   renderSummaryTab();
   renderActiveAlerts();
+  renderEasy();
   renderDemoBanner();
   renderTour();
   updateNotifDot();
@@ -3405,6 +3466,7 @@ const ACT={
   flag:d=>logFlag(d.code),
   closeHelp:()=>closePanel('helpPanel'),
   openId:()=>openMedicalId(),
+  goWarnings:()=>goWarningSigns(),
   idPdf:()=>saveIdPdf(),
   sym:d=>toggleSymptom(d.id),
   delCustomSym:d=>removeCustomSymptom(d.id),
@@ -4426,6 +4488,7 @@ function init(){
   try{ theme=localStorage.getItem(THEME_KEY)||(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); }catch(e){}
   applyTheme(theme);
   document.documentElement.classList.toggle('big-text', !!G.bigText);
+  applyEasyMode();
 
   let lang='en';
   try{ lang=localStorage.getItem(LANG_KEY)||'en'; }catch(e){}

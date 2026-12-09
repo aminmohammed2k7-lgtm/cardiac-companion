@@ -741,7 +741,12 @@ T2.en={
   benchNotStudy:"This is not a clinical study. It only describes the numbers you typed. The camera pulse is still not a medical device.",
   benchFew:"Add at least two people before a difference is shown.",
   benchClear:"Delete these numbers",
-  benchClearAsk:"Delete every number in this check? A medicine record is not changed."
+  benchClearAsk:"Delete every number in this check? A medicine record is not changed.",
+  whatsNew8:"Picture mode shows Today as big pictures and one tap. It stays off until you turn it on in Settings. A screen reader still hears the words.",
+  easyLabel:"Picture mode",
+  easyOff:"Off",
+  easyOn:"On",
+  easyHint:"Big pictures and one tap, for someone who does not read. Off until you turn it on. A screen reader still hears the words."
 };
 
 
@@ -1083,7 +1088,12 @@ T2.am={
   benchNotStudy:"ይህ የክሊኒክ ጥናት አይደለም። የጻፏቸውን ቁጥሮች ብቻ ይገልጻል። የካሜራ ምት አሁንም የሕክምና መሣሪያ አይደለም።",
   benchFew:"ልዩነት ከመታየቱ በፊት ቢያንስ ሁለት ሰዎችን ይጨምሩ።",
   benchClear:"እነዚህን ቁጥሮች ሰርዝ",
-  benchClearAsk:"በዚህ ምርመራ ያለው ቁጥር ሁሉ ይሰረዝ? የመድሃኒት መዝገብ አይቀየርም።"
+  benchClearAsk:"በዚህ ምርመራ ያለው ቁጥር ሁሉ ይሰረዝ? የመድሃኒት መዝገብ አይቀየርም።",
+  whatsNew8:"የስዕል ሁነታ ዛሬን እንደ ትልቅ ስዕል እና አንድ መታ ያሳያል። በቅንብር እስኪያበሩት ድረስ ጠፍቷል። ማንበቢያ አሁንም ቃላቱን ይሰማል።",
+  easyLabel:"የስዕል ሁነታ",
+  easyOff:"ጠፍቷል",
+  easyOn:"በርቷል",
+  easyHint:"ትልቅ ስዕሎች እና አንድ መታ፣ ለማያነብ ሰው። እስኪያበሩት ድረስ ጠፍቷል። ማንበቢያ አሁንም ቃላቱን ይሰማል።"
 };
 
 
@@ -1425,5 +1435,10 @@ T2.or={
   benchNotStudy:"Kun qorannoo kilinikaa miti. Lakkoofsota ati barreessite qofa ibsa. Rukuttaan kaameraa ammas meeshaa yaalaa miti.",
   benchFew:"Garaagarummaan osoo hin mul'atin dura namoota lama yoo xiqqaate dabali.",
   benchClear:"Lakkoofsota kana haqi",
-  benchClearAsk:"Lakkoofsi mirkaneessa kana hundi haa haqamu? Galmeen qorichaa hin jijjiiramu."
+  benchClearAsk:"Lakkoofsi mirkaneessa kana hundi haa haqamu? Galmeen qorichaa hin jijjiiramu.",
+  whatsNew8:"Haalli suuraa Har'a suuraa guddaa fi tuqaa tokkoon agarsiisa. Hanga Settings keessatti banuttin cufaadha. Dubbiftuun jecha ammas dhaga'a.",
+  easyLabel:"Haala suuraa",
+  easyOff:"Cufaadha",
+  easyOn:"Banaadha",
+  easyHint:"Suuraa guddaa fi tuqaa tokko, nama hin dubbisneef. Hanga ati banuttin cufaadha. Dubbiftuun jecha ammas dhaga'a."
 };
