@@ -725,7 +725,23 @@ T2.en={
   riskMissed:"Some doses in the last two weeks were not marked taken. This is only a reminder. It does not change a dose.",
   riskSupply:"The supply you entered may run low soon. This is only a reminder to refill what was already prescribed. It does not change a dose.",
   riskBoth:"Some doses were not marked, and the supply you entered may run low soon. This is only a reminder. It does not change a dose.",
-  riskMark:"Please keep marking each dose. This is only a reminder. It does not change a dose."
+  riskMark:"Please keep marking each dose. This is only a reminder. It does not change a dose.",
+  whatsNew7:"You can type a camera pulse and a pulse oximeter number for 15 to 20 people. The page shows the average difference only. It is not a clinical study, and it is not part of a medicine record.",
+  benchTitle:"Camera and oximeter",
+  benchOpen:"Compare camera pulse with an oximeter",
+  benchIntro:"Type the camera pulse and the pulse oximeter number for each person. Up to 20. These numbers stay on this phone. They are not part of anyone's medicine record.",
+  benchCam:"Camera beats/min",
+  benchOx:"Oximeter beats/min",
+  benchAdd:"Add pair",
+  benchNeed:"Enter two whole numbers from 20 to 250.",
+  benchFull:"20 people is the most this check holds.",
+  benchCount:"{n} people so far. This check is for 15 to 20 people.",
+  benchMean:"Mean difference, camera minus oximeter: {n}",
+  benchAgree:"Agreement: {low} to {high}",
+  benchNotStudy:"This is not a clinical study. It only describes the numbers you typed. The camera pulse is still not a medical device.",
+  benchFew:"Add at least two people before a difference is shown.",
+  benchClear:"Delete these numbers",
+  benchClearAsk:"Delete every number in this check? A medicine record is not changed."
 };
 
 
@@ -1051,7 +1067,23 @@ T2.am={
   riskMissed:"ባለፉት ሁለት ሳምንታት አንዳንድ መጠኖች እንደተወሰዱ አልተመዘገቡም። ይህ ማስታወሻ ብቻ ነው። መጠን አይቀይርም።",
   riskSupply:"ያስገቡት አቅርቦት በቅርቡ ሊያልቅ ይችላል። ይህ ቀደም ሲል የታዘዘውን ለመሙላት ማስታወሻ ብቻ ነው። መጠን አይቀይርም።",
   riskBoth:"አንዳንድ መጠኖች አልተመዘገቡም፣ ያስገቡት አቅርቦትም በቅርቡ ሊያልቅ ይችላል። ይህ ማስታወሻ ብቻ ነው። መጠን አይቀይርም።",
-  riskMark:"እያንዳንዱን መጠን ማስመዝገብዎን ይቀጥሉ። ይህ ማስታወሻ ብቻ ነው። መጠን አይቀይርም።"
+  riskMark:"እያንዳንዱን መጠን ማስመዝገብዎን ይቀጥሉ። ይህ ማስታወሻ ብቻ ነው። መጠን አይቀይርም።",
+  whatsNew7:"የካሜራ የልብ ምት እና የኦክሲሜትር ቁጥር ለ15 እስከ 20 ሰዎች መጻፍ ይቻላል። ገጹ አማካይ ልዩነቱን ብቻ ያሳያል። የክሊኒክ ጥናት አይደለም፣ የመድሃኒት መዝገብም አይደለም።",
+  benchTitle:"ካሜራ እና ኦክሲሜትር",
+  benchOpen:"የካሜራ ምትን ከኦክሲሜትር ጋር አወዳድር",
+  benchIntro:"ለእያንዳንዱ ሰው የካሜራ ምት እና የኦክሲሜትር ቁጥር ይጻፉ። እስከ 20። ቁጥሮቹ በዚህ ስልክ ላይ ይቆያሉ። የማንም የመድሃኒት መዝገብ አይደሉም።",
+  benchCam:"የካሜራ ምት በደቂቃ",
+  benchOx:"የኦክሲሜትር ምት በደቂቃ",
+  benchAdd:"ጥንድ ጨምር",
+  benchNeed:"ከ20 እስከ 250 ሁለት ሙሉ ቁጥሮች ያስገቡ።",
+  benchFull:"ይህ ምርመራ እስከ 20 ሰዎች ይይዛል።",
+  benchCount:"እስካሁን {n} ሰዎች። ይህ ምርመራ ለ15 እስከ 20 ሰዎች ነው።",
+  benchMean:"አማካይ ልዩነት፣ ካሜራ ሲቀነስ ኦክሲሜትር: {n}",
+  benchAgree:"ስምምነት: {low} እስከ {high}",
+  benchNotStudy:"ይህ የክሊኒክ ጥናት አይደለም። የጻፏቸውን ቁጥሮች ብቻ ይገልጻል። የካሜራ ምት አሁንም የሕክምና መሣሪያ አይደለም።",
+  benchFew:"ልዩነት ከመታየቱ በፊት ቢያንስ ሁለት ሰዎችን ይጨምሩ።",
+  benchClear:"እነዚህን ቁጥሮች ሰርዝ",
+  benchClearAsk:"በዚህ ምርመራ ያለው ቁጥር ሁሉ ይሰረዝ? የመድሃኒት መዝገብ አይቀየርም።"
 };
 
 
@@ -1377,5 +1409,21 @@ T2.or={
   riskMissed:"Torban lama darban keessatti dooziin tokko tokko akka fudhatametti hin galmoofne. Kun yaadachiisa qofa. Doozii hin jijjiiru.",
   riskSupply:"Dhiyeessi ati galchite dhiyootti dhumuu danda'a. Kun waan duraan ajajame deebisanii guutuuf yaadachiisa qofa. Doozii hin jijjiiru.",
   riskBoth:"Dooziin tokko tokko hin galmoofne, dhiyeessi ati galchites dhiyootti dhumuu danda'a. Kun yaadachiisa qofa. Doozii hin jijjiiru.",
-  riskMark:"Doozii hunda galmeessuu itti fufi. Kun yaadachiisa qofa. Doozii hin jijjiiru."
+  riskMark:"Doozii hunda galmeessuu itti fufi. Kun yaadachiisa qofa. Doozii hin jijjiiru.",
+  whatsNew7:"Rukuttaa kaameraa fi lakkoofsa oksimeetiraa namoota 15 hanga 20 barreessuun ni danda'ama. Fuulli garaagarummaa giddu galeessaa qofa agarsiisa. Qorannoo kilinikaa miti, galmee qorichaas miti.",
+  benchTitle:"Kaameraa fi oksimeetira",
+  benchOpen:"Rukuttaa kaameraa oksimeetira waliin madaali",
+  benchIntro:"Nama tokkoon tokkoon rukuttaa kaameraa fi lakkoofsa oksimeetiraa barreessi. Hanga 20. Lakkoofsi kun bilbila kana irratti tura. Galmee qorichaa nama kamiyyuu miti.",
+  benchCam:"Rukuttaa kaameraa daqiiqaa keessatti",
+  benchOx:"Rukuttaa oksimeetiraa daqiiqaa keessatti",
+  benchAdd:"Cimdii dabali",
+  benchNeed:"Lakkoofsota guutuu lama 20 hanga 250 galchi.",
+  benchFull:"Mirkaneessi kun namoota 20 qofa qabata.",
+  benchCount:"Hanga ammaatti namoota {n}. Mirkaneessi kun namoota 15 hanga 20f.",
+  benchMean:"Garaagarummaa giddu galeessaa, kaameraa irraa oksimeetira hir'ifame: {n}",
+  benchAgree:"Waliigaltee: {low} hanga {high}",
+  benchNotStudy:"Kun qorannoo kilinikaa miti. Lakkoofsota ati barreessite qofa ibsa. Rukuttaan kaameraa ammas meeshaa yaalaa miti.",
+  benchFew:"Garaagarummaan osoo hin mul'atin dura namoota lama yoo xiqqaate dabali.",
+  benchClear:"Lakkoofsota kana haqi",
+  benchClearAsk:"Lakkoofsi mirkaneessa kana hundi haa haqamu? Galmeen qorichaa hin jijjiiramu."
 };

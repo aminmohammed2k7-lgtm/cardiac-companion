@@ -645,6 +645,13 @@
   </div>
 
   <div class="settings-section">
+    <p class="settings-section-title" data-t="benchTitle">Camera and oximeter</p>
+    <div class="settings-block">
+      <button type="button" class="settings-row" onclick="openBench()" data-t="benchOpen">Compare camera pulse with an oximeter</button>
+    </div>
+  </div>
+
+  <div class="settings-section">
     <p class="settings-section-title" data-t="lockTitle">PIN lock</p>
     <div class="settings-block">
       <div class="settings-row">
@@ -772,6 +779,14 @@
   <div class="panel-body" id="qrBody"></div>
 </div>
 
+<div class="panel" id="benchPanel" role="dialog" aria-modal="true" aria-labelledby="benchHeading" hidden>
+  <div class="panel-head">
+    <h2 class="panel-title" id="benchHeading" data-t="benchTitle">Camera and oximeter</h2>
+    <button class="icon-btn ico i-close" onclick="closePanel('benchPanel')" data-ta="closeLabel" aria-label="Close"></button>
+  </div>
+  <div class="panel-body settings-pad" id="benchBody"></div>
+</div>
+
 <!-- Camera pulse: an estimate from the phone camera (ppg-engine.js) -->
 <div class="panel" id="pulsePanel" role="dialog" aria-modal="true" aria-labelledby="pulseTitle" hidden>
   <div class="panel-head">
@@ -888,6 +903,7 @@
 <script src="js/core/alarms.js"></script>
 <script src="js/core/qr.js"></script>
 <script src="js/core/checks.js"></script>
+<script src="js/core/bench.js"></script>
 <script src="js/strings.js"></script>
 <script src="js/demo.js"></script>
 <script src="js/secure.js"></script>
@@ -1899,6 +1915,62 @@ function clearPulseRecordings(){
     renderDevSettings();
   }});
 }
+
+// Camera pulse typed next to a pulse oximeter. Its own storage key, never
+// a person's medicine record. The card only describes the numbers typed.
+const BENCH_KEY='cc-bench';
+function benchList(){
+  try{
+    const a=JSON.parse(localStorage.getItem(BENCH_KEY)||'[]');
+    return Array.isArray(a) ? a.filter(p=>p && typeof p.cam==='number' && typeof p.ox==='number') : [];
+  }catch(e){ return []; }
+}
+function saveBench(list){
+  try{ localStorage.setItem(BENCH_KEY, JSON.stringify(list)); return true; }
+  catch(e){ showToast(L('saveFailed')); return false; }
+}
+function openBench(){ renderBench(); openPanel('benchPanel'); }
+function renderBench(){
+  const el=$('benchBody');
+  if(!el || !window.CC || !CC.bench) return;
+  const list=benchList();
+  const card=CC.bench.agreement(list);
+  const rows=list.map((p,i)=>`<div class="log-row"><span class="log-date">${i+1}</span><span class="log-val">${esc(p.cam)} · ${esc(p.ox)}</span><button class="log-del" data-act="benchDel" data-i="${i}" aria-label="${esc(L('removeLabel'))}">${ICON_X}</button></div>`).join('');
+  let result='';
+  if(!card) result=`<p class="stat-line">${esc(L('benchFew'))}</p>`;
+  else result=`<p class="stat-line">${esc(L('benchCount',{n:card.n}))}</p>
+    <p class="stat-line"><b>${esc(L('benchMean',{n:card.mean}))}</b></p>
+    <p class="stat-line">${esc(L('benchAgree',{low:card.low, high:card.high}))}</p>
+    <p class="hint-line">${esc(L('benchNotStudy'))}</p>`;
+  el.innerHTML=`<p class="hint-line">${esc(L('benchIntro'))}</p>
+    <label class="field-label" for="benchCam">${esc(L('benchCam'))}</label>
+    <input class="form-field" id="benchCam" type="number" inputmode="numeric" min="20" max="250" step="1">
+    <label class="field-label" for="benchOx">${esc(L('benchOx'))}</label>
+    <input class="form-field" id="benchOx" type="number" inputmode="numeric" min="20" max="250" step="1">
+    <button class="btn btn-solid mt-md" data-act="benchAdd">${esc(L('benchAdd'))}</button>
+    <div class="mini-list mt-md">${rows}</div>
+    ${result}
+    ${list.length?`<button class="btn btn-ghost mt-md" data-act="benchClear">${esc(L('benchClear'))}</button>`:''}`;
+}
+function addBenchPair(){
+  const cam=cleanVital('pulse', $('benchCam').value);
+  const ox=cleanVital('pulse', $('benchOx').value);
+  if(cam==null || ox==null){ showToast(L('benchNeed')); return; }
+  const res=CC.bench.add(benchList(), Number(cam), Number(ox));
+  if(!res.ok){ showToast(L(res.reason==='full'?'benchFull':'benchNeed')); return; }
+  if(!saveBench(res.list)) return;
+  renderBench();
+}
+function removeBench(i){
+  if(!saveBench(CC.bench.removeAt(benchList(), i))) return;
+  renderBench();
+}
+function clearBench(){
+  ask({msg:L('benchClearAsk'), yes:'benchClear', no:ANSWER.cancel, danger:true, onYes:()=>{
+    try{ localStorage.removeItem(BENCH_KEY); }catch(e){}
+    renderBench();
+  }});
+}
 function vitalLabel(x){
   const name={pulse:L('t-pulseTile'), bp:L('t-bp'), spo2:L('t-spo2'), temp:L('t-temp')}[x.k]||x.k;
   let v=x.v+((VITAL_META[x.k]||{}).suffix||'');
@@ -2724,7 +2796,7 @@ function renderDemoSettings(){
 }
 // Keys for the "What is new" page. Each later addition appends a key that
 // exists in all three languages. The page only lists these.
-const WHATS_NEW_KEYS=['whatsNew1','whatsNew2','whatsNew3','whatsNew4','whatsNew5','whatsNew6'];
+const WHATS_NEW_KEYS=['whatsNew1','whatsNew2','whatsNew3','whatsNew4','whatsNew5','whatsNew6','whatsNew7'];
 function openWhatsNew(){
   const el=$('whatsNewBody');
   if(!el) return;
@@ -3130,7 +3202,7 @@ function updateNotifPermUI(){
 }
 
 // ---- Panels, tabs, toast ----
-const PANELS=['notifPanel','settingsPanel','helpPanel','idPanel','nursePanel','previewPanel','qrPanel','pulsePanel','welcomePanel','secretPanel','whatsNewPanel'];
+const PANELS=['notifPanel','settingsPanel','helpPanel','idPanel','nursePanel','previewPanel','qrPanel','benchPanel','pulsePanel','welcomePanel','secretPanel','whatsNewPanel'];
 // Every panel starts closed. The markup says hidden too. Doing it here
 // means a later lookup cannot treat a panel that was never opened as open.
 PANELS.forEach(id=>{ const n=$(id); if(n) n.hidden=true; });
@@ -3358,6 +3430,9 @@ const ACT={
   enableNotif:()=>requestNotificationPermission(),
   alarmPerm:()=>requestNativeAlarms(),
   alarmTest:()=>testNativeAlarm(),
+  benchAdd:()=>addBenchPair(),
+  benchDel:d=>removeBench(+d.i),
+  benchClear:()=>clearBench(),
   backupNow:()=>backupNow(),
   backupLater:()=>{ G.backupSnooze=addDays(todayKey(),7); saveGlobal(); renderActiveAlerts(); }
 };
