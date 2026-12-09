@@ -432,6 +432,9 @@ them tell anyone to change a dose. They live in `T2` in `www/js/strings.js`,
 after `pinChanged`, and the comment there says the same thing.
 
 The first keys are `whatsNewTitle`, `whatsNewOpen`, `whatsNewIntro`,
-`whatsNew1`, `whatsNew2`, `demoResetBtn` and `demoResetToast`. Later version
-5 keys are added in the same place and need the same check.
+`whatsNew1`, `whatsNew2`, `demoResetBtn` and `demoResetToast`. Closed-app
+reminder keys added next are `whatsNew3`, `remAndroid`, `remAndroidHint`,
+`alarmPermBtn`, `alarmTestBtn`, `alarmTestTitle`, `alarmTestBody`,
+`alarmTestSet`, `alarmInjTitle`, `alarmInjBody` and `alarmInjLate`. Later
+version 5 keys are added in the same place and need the same check.
 
